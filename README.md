@@ -7,7 +7,7 @@ Le mod affiche le ping de chaque joueur en millisecondes dans la liste des joueu
 barres de connexion. Il fonctionne seul côté client : le serveur n'a pas besoin de l'avoir.
 
 - Identifiant du mod : `betterpingdisplay`
-- Version : `0.1.1` (version de test)
+- Version : `0.1.2` (version de test)
 - Auteur du port : Léo — auteur d'origine : vladmarica (Quintinity)
 - Licence : MIT, celle de l'original (voir [LICENSE](LICENSE))
 - API mod : 0.2, build Horizon `F1BB66F`, toolchain Rust 1.99.1
@@ -56,12 +56,19 @@ Le relevé complet est dans [PARITY.md](PARITY.md). Ce qu'il faut retenir :
   `tab_list_latency_width` ni `tab_list_latency_draw` : ces deux crochets n'existent que dans un nightly
   plus récent. Le port utilise donc les crochets disponibles : `client_tab_list` (nom, latence et largeur
   du nom de chaque joueur) et `gui_layer_post` sur la couche `minecraft:tab_list` (dessin après la liste).
-- **Conséquence visible :** les nombres forment une colonne juste à droite de la liste, alignée à droite
-  ligne par ligne, au lieu d'être dans la case de ping de la ligne. La colonne de ping fait toujours 13 px
-  et son icône reste dessinée : `renderPingBars` n'a donc aucun effet dans ce port.
-- **La géométrie est recopiée du jeu**, pas inventée : rangées de 9 px, 20 rangées par colonne, colonne de
-  visage de 9 px, 5 px entre deux colonnes, marge de 50 px, liste à 10 px du haut, une ligne d'en-tête
-  comptée 9 + 1 px. Ces valeurs viennent du code de rendu de la liste du build épinglé.
+- **Conséquence visible :** chaque nombre est dessiné dans la case de ping de sa propre ligne, à
+  l'intérieur de la ligne du joueur, aligné à droite à un pixel du bord droit. La case fait 13 px et son
+  icône reste dessinée sous le nombre : `renderPingBars` n'a donc aucun effet dans ce port. Un nombre plus
+  large que 13 px (`1234ms` fait environ 36 px) s'étend vers la gauche sur la fin du nom du joueur le plus
+  long, mais il ne sort jamais de sa ligne.
+- **La géométrie est recopiée du jeu**, pas inventée : largeur d'une ligne = visage de 9 px + nom le
+  plus large + case de ping de 13 px, rangées de 9 px, 20 rangées par colonne, 5 px entre deux colonnes,
+  marge de 50 px, liste à 10 px du haut, une ligne d'en-tête comptée 9 + 1 px. Ces valeurs viennent du
+  code de rendu de la liste du build épinglé (`horizon-client-render/src/tab_list.rs`, `build_layout`).
+- **Chaque joueur a sa propre case de ping.** Au-delà de 20 joueurs, la liste passe en plusieurs
+  colonnes (la colonne vaut `index / lignes`, comme dans le jeu) et chaque colonne de joueurs a sa
+  colonne de pings. C'est la correction de la 0.1.2 : la 0.1.1 dessinait tous les nombres dans une
+  seule colonne hors du panneau, donc les joueurs au-delà de la vingtième ligne se superposaient.
 - **La colonne ne s'affiche que quand la liste est affichée.** Le crochet `gui_layer_post` tourne à chaque
   image, donc le mod refait le test du jeu : touche de liste des joueurs (`key.playerlist`, avec
   `key.keyboard.tab` en secours), état F1 (`hud_mode`), et règle du jeu qui cache la liste dans un monde
@@ -83,6 +90,14 @@ qui existe dans un schéma plus récent : ce champ faisait refuser le `.hmod` pa
 l'original passe par les champs que ce build accepte : `credits` (vladmarica / Quintinity), `homepage`
 (dépôt d'origine), `license` et `license_url` (MIT). Un test unitaire relit `horizon-mod.toml` et échoue sur
 tout champ que le schéma épinglé ne connaît pas, et sur toute version qui ne correspond pas à `Cargo.toml`.
+
+## Historique
+
+- `0.1.2` : nombres placés dans la case de ping de chaque ligne, une case par joueur ; plus de nombres
+  superposés sur un serveur très peuplé.
+- `0.1.1` : `ported_from` retiré du manifeste (le build épinglé refusait le `.hmod`), colonne cachée
+  quand la liste ne s'affiche pas.
+- `0.1.0` : premier portage.
 
 ## Contenu du dépôt
 
