@@ -7,7 +7,7 @@ Le mod affiche le ping de chaque joueur en millisecondes dans la liste des joueu
 barres de connexion. Il fonctionne seul côté client : le serveur n'a pas besoin de l'avoir.
 
 - Identifiant du mod : `betterpingdisplay`
-- Version : `0.1.0` (version de test, comme demandé)
+- Version : `0.1.1` (version de test)
 - Auteur du port : Léo — auteur d'origine : vladmarica (Quintinity)
 - Licence : MIT, celle de l'original (voir [LICENSE](LICENSE))
 - API mod : 0.2, build Horizon `F1BB66F`, toolchain Rust 1.99.1
@@ -62,6 +62,11 @@ Le relevé complet est dans [PARITY.md](PARITY.md). Ce qu'il faut retenir :
 - **La géométrie est recopiée du jeu**, pas inventée : rangées de 9 px, 20 rangées par colonne, colonne de
   visage de 9 px, 5 px entre deux colonnes, marge de 50 px, liste à 10 px du haut, une ligne d'en-tête
   comptée 9 + 1 px. Ces valeurs viennent du code de rendu de la liste du build épinglé.
+- **La colonne ne s'affiche que quand la liste est affichée.** Le crochet `gui_layer_post` tourne à chaque
+  image, donc le mod refait le test du jeu : touche de liste des joueurs (`key.playerlist`, avec
+  `key.keyboard.tab` en secours), état F1 (`hud_mode`), et règle du jeu qui cache la liste dans un monde
+  solo avec un seul joueur (`client_server().integrated_local`). Conséquence voulue : en solo avec un seul
+  joueur, tenir Tab n'affiche rien, comme dans le jeu.
 - **Le fichier de config est gardé tel quel** (quatre clés, mêmes commentaires) plutôt que d'ajouter des
   réglages dans Options > Mods : l'original se règle par fichier, le port garde une seule source de vérité.
 - **Le formatage du texte est réimplémenté** (`%d`, `%%`, drapeaux `-`/`0` et largeur) parce que Rust n'a
@@ -70,6 +75,14 @@ Le relevé complet est dans [PARITY.md](PARITY.md). Ce qu'il faut retenir :
 - **L'écran de configuration NeoForge/YACL n'est pas porté** : il dépend de NeoForge et de Yet Another
   Config Lib, qui n'existent pas sur Horizon. Les traductions de l'original sont quand même livrées dans
   `assets/betterpingdisplay/lang/en_us.json`.
+
+## Manifeste
+
+Le schéma de `F1BB66F` refuse tout champ inconnu (`deny_unknown_fields`) et ne connaît pas `ported_from`,
+qui existe dans un schéma plus récent : ce champ faisait refuser le `.hmod` par le jeu en 0.1.0. Le crédit de
+l'original passe par les champs que ce build accepte : `credits` (vladmarica / Quintinity), `homepage`
+(dépôt d'origine), `license` et `license_url` (MIT). Un test unitaire relit `horizon-mod.toml` et échoue sur
+tout champ que le schéma épinglé ne connaît pas, et sur toute version qui ne correspond pas à `Cargo.toml`.
 
 ## Contenu du dépôt
 

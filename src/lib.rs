@@ -10,7 +10,7 @@ use std::sync::{Mutex, PoisonError};
 
 use mod_api::{
     ClientHost, Config, ConfigFile, ConfigKind, ConfigLoadingEvent, ConfigReloadingEvent,
-    GuiLayerPostEvent, Hooks, HostSide, RegisterConfigsEvent,
+    GuiLayerPostEvent, Hooks, HostSide, HudMode, RegisterConfigsEvent,
 };
 
 pub use logic::Settings;
@@ -19,6 +19,11 @@ pub use logic::Settings;
 pub const MOD_ID: &str = "betterpingdisplay";
 /// The player list's HUD layer, the one this mod draws with.
 pub const TAB_LIST_LAYER: &str = "minecraft:tab_list";
+/// The vanilla key mapping that shows the player list (`Options.keyPlayerList`).
+pub const PLAYER_LIST_KEY: &str = "key.playerlist";
+/// The physical key the player list is bound to by default, used only when the
+/// mapping above has no answer.
+pub const PLAYER_LIST_FALLBACK_KEY: &str = "key.keyboard.tab";
 
 /// The mod's one state: the four options the config file holds.
 #[derive(Default)]
@@ -69,6 +74,10 @@ impl Hooks for BetterPingDisplay {
     /// colours and format. This build has no ping slot of its own for a mod, so
     /// the numbers stand in a column just right of the list's last player
     /// column, right-aligned, one per row.
+    ///
+    /// The hook runs at every frame, so the mod first asks whether the game is
+    /// showing the list: the player-list key mapping, the F1 state, and the
+    /// game's rule that a local world with one listed player shows no list.
     fn gui_layer_post(&self, host: &dyn ClientHost, event: &mut GuiLayerPostEvent<'_>) {
         if event.layer != TAB_LIST_LAYER {
             return;
@@ -77,6 +86,23 @@ impl Hooks for BetterPingDisplay {
             return;
         };
         if tab.entries.is_empty() {
+            return;
+        }
+
+        let key_held = match host.mapping(PLAYER_LIST_KEY) {
+            Ok(Some(mapping)) => mapping.down,
+            _ => host.is_key_down(PLAYER_LIST_FALLBACK_KEY),
+        };
+        let local_world = host
+            .client_session()
+            .client_server()
+            .is_some_and(|server| server.integrated_local);
+        if !logic::list_visible(
+            host.hud_mode() == HudMode::AllVisible,
+            key_held,
+            local_world,
+            tab.entries.len(),
+        ) {
             return;
         }
 

@@ -40,6 +40,8 @@ après la couche de la liste.
 | Largeur de nom pour le calcul | porté | `ClientHost::text_width` sur le texte affiché de chaque joueur, la même mesure que le jeu. |
 | Colonne de visage | approximé | Le jeu ajoute 9 px quand il dessine les têtes (mode en ligne). Le port le suppose toujours vrai ; un serveur hors mode en ligne décale les nombres de 9 px vers la droite. Cette information n'est pas lisible par un mod. |
 | Écran étroit, liste à plusieurs colonnes | porté | Les rangées sont réparties en colonnes au-delà de 20 joueurs, comme le jeu, et la colonne est ramenée dans l'écran. |
+| Ne dessiner que quand la liste est affichée | porté | `gui_layer_post` tourne à chaque image ; le mod refait le test du jeu : `ClientHost::mapping("key.playerlist")` (`down`, secours `is_key_down("key.keyboard.tab")`), `hud_mode() == AllVisible` pour F1, et `client_server().integrated_local` avec au plus un joueur listé pour le cas solo. |
+| Liste affichée par un objectif `list` dans un monde solo | approximé | Le jeu montre la liste dans un monde solo quand un objectif `list` existe, même avec un seul joueur ; ce build ne permet pas de lire cet objectif, donc le mod garde la colonne cachée dans ce cas précis. Rien ne s'affiche au lieu de nombres sans liste. |
 
 ## Couleur du texte
 
@@ -76,7 +78,8 @@ après la couche de la liste.
 | Comportement de l'original | État | Détail |
 |---|---|---|
 | Mod client seul, serveur vanilla accepté | porté | `side = "client"` dans le manifeste ; aucun crochet serveur, aucune dépendance de serveur. |
-| Licence MIT conservée, auteur d'origine crédité | porté | Texte de la licence inchangé, avec `Copyright (c) 2018 Vlad Marica` et `Copyright (c) 2026 Léo (Horizon port)` ; `ported_from` dans le manifeste. |
+| Licence MIT conservée, auteur d'origine crédité | porté | Texte de la licence inchangé, avec `Copyright (c) 2018 Vlad Marica` et `Copyright (c) 2026 Léo (Horizon port)`. Le crédit passe par `credits`, `homepage`, `license` et `license_url` : `ported_from` existe dans un schéma plus récent mais pas dans celui de `F1BB66F`, qui refuse tout champ inconnu. |
+| Le manifeste ne porte que des champs connus du schéma épinglé | porté | Test unitaire `the_manifest_holds_only_fields_the_pinned_schema_knows`, plus `the_manifest_version_matches_the_crate` : un champ inconnu ou une version qui ne suit pas `Cargo.toml` fait échouer `cargo test`. |
 | Icône du mod | porté | `icon.png` : le logo de l'original (234 × 94) centré sur un carré transparent de 234 × 234. |
 
 ## Évolution d'API qui débloquerait le reste
@@ -91,7 +94,11 @@ dans un nightly plus récent du dépôt Horizon : avec eux, le texte remplace l'
 - `cargo horizon-mod build --wasm`, `cargo horizon-mod check`, `cargo test`, `cargo fmt --check`,
   `cargo clippy --all-targets` : voir le récapitulatif de livraison.
 - Les tests unitaires de `src/logic.rs` couvrent les trois couleurs d'ancrage, l'arrondi de Java, le format
-  `%d` et ses drapeaux, la validation des couleurs, la lecture du fichier de config, et la géométrie de la
-  liste (une ligne, en-tête, deux colonnes, écran étroit).
+  `%d` et ses drapeaux, la validation des couleurs, la lecture du fichier de config, la visibilité de la
+  liste (touche, F1, monde solo), la géométrie de la liste (une ligne, en-tête, deux colonnes, écran
+  étroit), et le manifeste contre les champs du schéma épinglé.
 - Le rendu en jeu n'a pas pu être observé ici : aucun client Horizon n'est disponible dans cet
   environnement. À vérifier en jeu : Tab dans un monde, puis chacun des quatre réglages.
+- Note de test : dans un monde solo avec un seul joueur, le jeu n'affiche pas la liste des joueurs, même
+  avec Tab tenu. Ce n'est pas un défaut du mod, et la colonne reste cachée dans ce cas. Il faut un serveur,
+  ou un monde solo avec un invité, pour voir la liste et donc la colonne.

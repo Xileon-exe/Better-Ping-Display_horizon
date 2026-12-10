@@ -330,6 +330,17 @@ pub fn ping_column(
     Some(PingColumn { right, tops })
 }
 
+/// Whether the game draws the player list this frame, from the pinned build's
+/// own rule (`tab_list::visible`): the HUD is shown, the player-list key is
+/// held, and a local world with at most one listed player shows no list.
+///
+/// The rule's last clause has one more case in the game: a `list` scoreboard
+/// objective shows the list in a local world too. A mod cannot read that
+/// objective on this build, so it is left out; see `PARITY.md`.
+pub fn list_visible(hud_visible: bool, key_held: bool, local_world: bool, listed: usize) -> bool {
+    hud_visible && key_held && !(local_world && listed <= 1)
+}
+
 /// The text the game writes to `config/betterpingdisplay-client.toml` when the
 /// file is missing, with the original's comments.
 pub fn default_config_text() -> String {
@@ -637,5 +648,113 @@ mod tests {
     fn no_players_and_no_room_have_no_column() {
         assert!(ping_column(&[], 800, 0, 30).is_none());
         assert!(ping_column(&[40], 60, 0, 30).is_none());
+    }
+
+    #[test]
+    fn the_ping_column_follows_the_player_list() {
+        // The list is shown: numbers on.
+        assert!(list_visible(true, true, false, 12));
+        // The key is not held: the list is not shown, so neither is the column.
+        assert!(!list_visible(true, false, false, 12));
+        // F1: the game hides the layer.
+        assert!(!list_visible(false, true, false, 12));
+        // A local world with one player draws no list, whatever the key says.
+        assert!(!list_visible(true, true, true, 1));
+        // A local world with a guest does draw it.
+        assert!(list_visible(true, true, true, 2));
+        // A server always draws it.
+        assert!(list_visible(true, true, false, 1));
+    }
+
+    /// The fields `horizon-mod.toml` may hold, from the pinned build's schema:
+    /// `crates/horizon-mod-package/src/manifest.rs`, `struct Manifest`, which
+    /// is `deny_unknown_fields`. A field this build does not know refuses the
+    /// whole mod, so an unknown one must fail here first.
+    const MANIFEST_FIELDS: &[&str] = &[
+        "id",
+        "name",
+        "version",
+        "description",
+        "authors",
+        "license",
+        "license_url",
+        "credits",
+        "homepage",
+        "issues",
+        "api",
+        "side",
+        "capabilities",
+        "namespaces",
+        "dependencies",
+        "incompatible",
+        "discouraged",
+        "load_before",
+        "jar",
+        "native",
+        "wasm",
+        "wasm_memory_mib",
+        "internals",
+        "properties",
+    ];
+
+    /// The keys of the manifest's top level, left of the first table header.
+    fn manifest_top_level_keys(text: &str) -> Vec<String> {
+        let mut keys = Vec::new();
+        let mut in_table = false;
+        for raw in text.lines() {
+            let line = raw.trim();
+            if line.is_empty() || line.starts_with('#') {
+                continue;
+            }
+            if line.starts_with('[') {
+                in_table = true;
+                continue;
+            }
+            if in_table {
+                continue;
+            }
+            if let Some((key, _)) = line.split_once('=') {
+                keys.push(key.trim().to_owned());
+            }
+        }
+        keys
+    }
+
+    fn manifest() -> String {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("horizon-mod.toml");
+        std::fs::read_to_string(&path).unwrap_or_else(|error| panic!("{}: {error}", path.display()))
+    }
+
+    #[test]
+    fn the_manifest_holds_only_fields_the_pinned_schema_knows() {
+        let text = manifest();
+        let keys = manifest_top_level_keys(&text);
+        assert!(!keys.is_empty(), "no top-level key read from the manifest");
+        for key in &keys {
+            assert!(
+                MANIFEST_FIELDS.contains(&key.as_str()),
+                "horizon-mod.toml: unknown field `{key}`; this build accepts {MANIFEST_FIELDS:?}"
+            );
+        }
+        // `ported_from` is a newer schema's field, and this build refuses it.
+        assert!(!keys.iter().any(|key| key == "ported_from"));
+        for required in ["id", "name", "version", "api", "capabilities"] {
+            assert!(
+                keys.iter().any(|key| key == required),
+                "horizon-mod.toml: missing `{required}`"
+            );
+        }
+    }
+
+    #[test]
+    fn the_manifest_version_matches_the_crate() {
+        let text = manifest();
+        let version = text
+            .lines()
+            .find_map(|line| line.strip_prefix("version = "))
+            .map(|value| value.trim().trim_matches('"'))
+            .expect("a version line");
+        assert_eq!(version, env!("CARGO_PKG_VERSION"));
+        assert!(text.contains("id = \"betterpingdisplay\""));
     }
 }
