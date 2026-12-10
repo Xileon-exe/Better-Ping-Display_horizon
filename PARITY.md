@@ -1,0 +1,97 @@
+# Parité — Better Ping Display (original) → portage Horizon
+
+Relevé d'une ligne par comportement de l'original (branche `1.21.x`, version 1.2.0), avec son état dans
+le port. Rien n'est retiré en silence.
+
+États : **porté** (même comportement), **approximé** (comportement proche, écart décrit), **bloqué**
+(l'API du build épinglé ne le permet pas), **hors portée** (n'a pas de sens sur Horizon).
+
+Build de référence : API 0.2, Horizon `F1BB66F` (nightly du 2026-11-22, jeu 26.3), toolchain 1.99.1.
+
+## Contexte : les crochets de la liste des joueurs
+
+L'original est un Mixin sur `PlayerTabOverlay` : il remplace l'appel `renderPingIcon` d'une ligne et
+agrandit la case de ping de `13` à `58` px. L'API 0.2 **de ce build** n'a aucun crochet pour cette liste :
+
+- `tab_list_latency_width` et `tab_list_latency_draw`, qui font exactement ce travail, existent dans un
+  nightly plus récent du dépôt Horizon, pas dans `F1BB66F` ;
+- `hud_layer_bounds("minecraft:tab_list")`, qui donnerait la boîte de la liste, n'existe pas non plus ici ;
+- ce qui existe : `ClientHost::client_tab_list()` (nom affiché, latence, mode de jeu de chaque joueur,
+  dans l'ordre dessiné), `GUI_LAYER_POST` sur `minecraft:tab_list`, et un `DrawContext` pour mesurer et
+  dessiner du texte.
+
+Le port emploie donc la seule voie possible ici : lire la liste, recopier la géométrie du jeu, dessiner
+après la couche de la liste.
+
+## Afficher le ping en nombre dans la liste des joueurs
+
+| Comportement de l'original | État | Détail |
+|---|---|---|
+| Afficher le ping de chaque joueur en nombre | porté | Une ligne de texte par joueur listé, dessinée par `gui_layer_post` sur `minecraft:tab_list`. |
+| Texte à côté de la ligne du joueur | approximé | Les nombres forment une colonne alignée à droite, immédiatement à droite de la dernière colonne de joueurs de la liste. Ils ne sont pas dans la case de ping de la ligne : le build épinglé ne donne pas ce point de dessin. |
+| Remplacer l'icône de ping de la ligne | bloqué | Aucun crochet ne remplace l'icône. L'icône reste dessinée sous/à côté du nombre. Cause exacte : `tab_list_latency_draw` absent du build `F1BB66F`. |
+| Élargir la case de ping (13 → 58 px) | bloqué | La largeur de la liste est calculée par le jeu ; aucun crochet ne la change. Cause exacte : `tab_list_latency_width` absent du build `F1BB66F`. La colonne de nombres se place donc hors du panneau. |
+| Ombre portée sous le texte | porté | L'original appelle `GuiGraphics.drawString(font, texte, x, y, couleur)`, qui dessine une ombre ; le port passe `shadow = true`. |
+| Lire la latence de chaque joueur (`PlayerInfo.getLatency`) | porté | `client_tab_list().entries[].latency`, même valeur (moyenne lissée par le serveur, négative si inconnue). |
+| Afficher aussi le joueur local | porté | La liste du client contient le joueur local ; il a sa ligne comme les autres. |
+| Afficher quand la latence est inconnue (par ex. `-1ms` en gris) | porté | Aucun test de signe avant le dessin, comme dans l'original. |
+| Ordre des lignes | porté | `client_tab_list()` donne les entrées dans l'ordre dessiné par le jeu. |
+| Position verticale des lignes | approximé | Recopiée du code de rendu du build épinglé : 10 px du haut, 9 px par ligne, 20 lignes par colonne, 9 + 1 px par ligne d'en-tête. Un objectif `list` (score à droite des noms) élargit le panneau sans que le mod puisse le lire : les nombres sont alors un peu à gauche de la bonne position. |
+| Largeur de nom pour le calcul | porté | `ClientHost::text_width` sur le texte affiché de chaque joueur, la même mesure que le jeu. |
+| Colonne de visage | approximé | Le jeu ajoute 9 px quand il dessine les têtes (mode en ligne). Le port le suppose toujours vrai ; un serveur hors mode en ligne décale les nombres de 9 px vers la droite. Cette information n'est pas lisible par un mod. |
+| Écran étroit, liste à plusieurs colonnes | porté | Les rangées sont réparties en colonnes au-delà de 20 joueurs, comme le jeu, et la colonne est ramenée dans l'écran. |
+
+## Couleur du texte
+
+| Comportement de l'original | État | Détail |
+|---|---|---|
+| Couleur selon la latence (`autoColorText = true`) | porté | `PingColors` recopié : `#00E676` à 0 ms → `#D6CD30` à 150 ms → `#E53935` à 300 ms, gris `#535353` si négatif. |
+| Interpolation par canal, arrondi de Java | porté | `Math.round(x)` = `floor(x + 0.5)` réimplémenté ; `f32::round` arrondit différemment sur les négatifs. |
+| Couleur fixe `textColor` quand `autoColorText` est faux | porté | Même `#A0A0A0` par défaut, alpha `0xFF000000` appliqué comme dans l'original. |
+| Couleur hexadécimale validée (`#` + hexadécimal, `Integer.parseInt`) | porté | Même validation, moins de 6 chiffres et alpha compris. Une valeur refusée garde son défaut. |
+
+## Format du texte
+
+| Comportement de l'original | État | Détail |
+|---|---|---|
+| `textFormatString` avec `%d` remplacé par le ping | porté | `%d` remplacé par la latence, `%%` donne `%`, drapeaux `-`, `0` et largeur (`%5d`, `%-5d`, `%05d`) comme Java. |
+| Format refusé s'il ne contient pas `%d` | porté | Même validation ; un format sans `%d` garde le défaut `%dms`. |
+| Deux `%d` dans le format | approximé | Java lève `MissingFormatArgumentException` et casse la ligne ; le port remplace chaque `%d` par la même valeur, pour ne jamais casser l'affichage. |
+| Conversion inconnue (`%s`, `%f`…) | approximé | Java lève une exception pendant le dessin ; le port laisse le texte tel quel (`%s` reste `%s`). |
+| Texte libre autour de `%d` | porté | Repris tel quel. |
+
+## Fichier de configuration
+
+| Comportement de l'original | État | Détail |
+|---|---|---|
+| `config/betterpingdisplay-client.toml` | porté | Même nom, mêmes clés, même ordre, mêmes commentaires. |
+| Défauts `#A0A0A0` / `%dms` / `false` / `true` | porté | Identiques. |
+| Relecture à chaud quand le fichier change | porté | `config_reloading`, comme `ModConfigEvent.Reloading`. |
+| `renderPingBars` (dessiner aussi les barres) | bloqué | Les barres du jeu sont toujours dessinées ici : l'option est lue et conservée, mais elle n'a aucun effet visible. Cause exacte : `Flow::Cancel` n'existe que sur `tab_list_latency_draw`, absent de ce build. |
+| Écran de configuration NeoForge (`ConfigurationScreen`) et YACL (`YaclConfigScreenFactory`) | bloqué | Dépendent de NeoForge et de Yet Another Config Lib ; Horizon n'expose ni l'un ni l'autre. Le fichier reste modifiable à la main. |
+| Traductions de l'écran de config (9 clés `betterpingdisplay.configuration.*`) | hors portée | Aucun écran ne les lit ici ; les textes de l'original sont quand même livrés tels quels dans `assets/betterpingdisplay/lang/en_us.json`. |
+
+## Divers
+
+| Comportement de l'original | État | Détail |
+|---|---|---|
+| Mod client seul, serveur vanilla accepté | porté | `side = "client"` dans le manifeste ; aucun crochet serveur, aucune dépendance de serveur. |
+| Licence MIT conservée, auteur d'origine crédité | porté | Texte de la licence inchangé, avec `Copyright (c) 2018 Vlad Marica` et `Copyright (c) 2026 Léo (Horizon port)` ; `ported_from` dans le manifeste. |
+| Icône du mod | porté | `icon.png` : le logo de l'original (234 × 94) centré sur un carré transparent de 234 × 234. |
+
+## Évolution d'API qui débloquerait le reste
+
+Livrer dans le build épinglé les deux crochets `tab_list_latency_width` (largeur de la case de ping) et
+`tab_list_latency_draw` (dessin dans la case, `Flow::Cancel` pour cacher les barres), qui existent déjà
+dans un nightly plus récent du dépôt Horizon : avec eux, le texte remplace l'icône dans la ligne et
+`renderPingBars` reprend son sens.
+
+## Vérification
+
+- `cargo horizon-mod build --wasm`, `cargo horizon-mod check`, `cargo test`, `cargo fmt --check`,
+  `cargo clippy --all-targets` : voir le récapitulatif de livraison.
+- Les tests unitaires de `src/logic.rs` couvrent les trois couleurs d'ancrage, l'arrondi de Java, le format
+  `%d` et ses drapeaux, la validation des couleurs, la lecture du fichier de config, et la géométrie de la
+  liste (une ligne, en-tête, deux colonnes, écran étroit).
+- Le rendu en jeu n'a pas pu être observé ici : aucun client Horizon n'est disponible dans cet
+  environnement. À vérifier en jeu : Tab dans un monde, puis chacun des quatre réglages.

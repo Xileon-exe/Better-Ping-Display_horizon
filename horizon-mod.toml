@@ -1,0 +1,19 @@
+id = "betterpingdisplay"
+name = "Better Ping Display"
+version = "0.1.0"
+description = "Shows the actual ping number instead of just bars in the player list."
+authors = ["Léo"]
+credits = "Original Better Ping Display by vladmarica (Quintinity)"
+license = "MIT"
+license_url = "https://github.com/vladmarica/better-ping-display/blob/1.21.x/LICENSE"
+homepage = "https://github.com/vladmarica/better-ping-display"
+api = "0.2"
+side = "client"
+# registries: "May add blocks, items, mob effects and entity types to your worlds".
+capabilities = ["registries"]
+
+ported_from = { id = "betterpingdisplay", version = "1.2.0+1.21.11", license = "MIT", url = "https://github.com/vladmarica/better-ping-display" }
+
+[wasm]
+sha512 = "093cc5ce4b7ea5c8490e22f6ec7225d138f3c07af68a2f0db1801585028486536f578893efe967cbb13737419abd98c718b5ce6d3b0e4210cb10b9fce29e579a"
+toolchain = "1.99.1 58cf8f9c35b355199727627d07ae34a4e2846d67"

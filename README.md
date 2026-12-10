@@ -1,0 +1,92 @@
+# Better Ping Display — portage Horizon
+
+Portage du mod Minecraft Java **Better Ping Display** de [vladmarica](https://github.com/vladmarica/better-ping-display)
+(branche `1.21.x`, publié aussi sous le nom Quintinity) vers **Horizon**, en mod client WebAssembly.
+
+Le mod affiche le ping de chaque joueur en millisecondes dans la liste des joueurs (Tab), au lieu des seules
+barres de connexion. Il fonctionne seul côté client : le serveur n'a pas besoin de l'avoir.
+
+- Identifiant du mod : `betterpingdisplay`
+- Version : `0.1.0` (version de test, comme demandé)
+- Auteur du port : Léo — auteur d'origine : vladmarica (Quintinity)
+- Licence : MIT, celle de l'original (voir [LICENSE](LICENSE))
+- API mod : 0.2, build Horizon `F1BB66F`, toolchain Rust 1.99.1
+- Côté : `client` seulement
+
+## Installation
+
+1. Copier `betterpingdisplay.hmod` dans `%APPDATA%\horizon\horizon-mods\`.
+2. Ajouter `mod.betterpingdisplay:true` dans `%APPDATA%\horizon\horizon-mods.txt`.
+3. Redémarrer le jeu, rejoindre un monde ou un serveur, et tenir Tab.
+
+## Réglages
+
+Le fichier est `config/betterpingdisplay-client.toml`, avec le même nom et les mêmes clés que l'original.
+Il est écrit avec ses valeurs par défaut au premier lancement, et relu quand il change sur le disque.
+
+| Clé | Défaut | Effet |
+|---|---|---|
+| `textColor` | `#A0A0A0` | Couleur du texte du ping. Sans effet quand `autoColorText` est `true` |
+| `textFormatString` | `%dms` | Format du texte. Doit contenir `%d`, remplacé par la valeur du ping |
+| `renderPingBars` | `false` | Dans l'original : dessine aussi les barres de ping. Voir la limite ci-dessous |
+| `autoColorText` | `true` | Colore le ping selon la latence (bas = vert, haut = rouge) |
+
+Couleurs automatiques, celles de l'original : `#00E676` à 0 ms, `#D6CD30` à 150 ms, `#E53935` à 300 ms et
+au-delà, `#535353` quand la latence est inconnue (valeur négative).
+
+## Compiler
+
+```sh
+cargo horizon-mod build --wasm    # écrit target/horizon-mod/betterpingdisplay.hmod
+cargo horizon-mod check
+cargo test
+cargo fmt --check
+cargo clippy --all-targets
+```
+
+`cargo horizon-mod check` télécharge le SDK épinglé dans `.horizon/sdk/` (jamais versionné ni empaqueté),
+vérifie la compilation pour la machine et pour `wasm32`, puis liste ce que le mod utilise de l'API.
+
+## Choix de portage
+
+Le relevé complet est dans [PARITY.md](PARITY.md). Ce qu'il faut retenir :
+
+- **Le build épinglé n'a pas les crochets dédiés à la liste des joueurs.** Le Mixin de l'original remplace
+  l'icône de ping d'une ligne. L'API 0.2 du build `F1BB66F` (nightly du 2026-11-22) n'expose ni
+  `tab_list_latency_width` ni `tab_list_latency_draw` : ces deux crochets n'existent que dans un nightly
+  plus récent. Le port utilise donc les crochets disponibles : `client_tab_list` (nom, latence et largeur
+  du nom de chaque joueur) et `gui_layer_post` sur la couche `minecraft:tab_list` (dessin après la liste).
+- **Conséquence visible :** les nombres forment une colonne juste à droite de la liste, alignée à droite
+  ligne par ligne, au lieu d'être dans la case de ping de la ligne. La colonne de ping fait toujours 13 px
+  et son icône reste dessinée : `renderPingBars` n'a donc aucun effet dans ce port.
+- **La géométrie est recopiée du jeu**, pas inventée : rangées de 9 px, 20 rangées par colonne, colonne de
+  visage de 9 px, 5 px entre deux colonnes, marge de 50 px, liste à 10 px du haut, une ligne d'en-tête
+  comptée 9 + 1 px. Ces valeurs viennent du code de rendu de la liste du build épinglé.
+- **Le fichier de config est gardé tel quel** (quatre clés, mêmes commentaires) plutôt que d'ajouter des
+  réglages dans Options > Mods : l'original se règle par fichier, le port garde une seule source de vérité.
+- **Le formatage du texte est réimplémenté** (`%d`, `%%`, drapeaux `-`/`0` et largeur) parce que Rust n'a
+  pas de `String.format` à format variable. L'arrondi des couleurs suit `Math.round` de Java, pas
+  `f32::round`, qui arrondit différemment sur les valeurs négatives.
+- **L'écran de configuration NeoForge/YACL n'est pas porté** : il dépend de NeoForge et de Yet Another
+  Config Lib, qui n'existent pas sur Horizon. Les traductions de l'original sont quand même livrées dans
+  `assets/betterpingdisplay/lang/en_us.json`.
+
+## Contenu du dépôt
+
+```
+Cargo.toml            crate Rust, SDK épinglé dans [package.metadata.horizon]
+Cargo.lock
+horizon-mod.toml      manifeste : id, version, côté, licence, ported_from
+src/lib.rs            les crochets
+src/logic.rs          couleurs, formatage, config et géométrie de la liste, avec les tests unitaires
+assets/betterpingdisplay/lang/en_us.json   traductions de l'original
+icon.png              logo de l'original, sur un carré transparent
+LICENSE               licence MIT de l'original, avec les deux auteurs
+PARITY.md             relevé de parité avec l'original
+```
+
+## Crédits
+
+- Mod d'origine : [Better Ping Display](https://github.com/vladmarica/better-ping-display) par vladmarica
+  (Quintinity), licence MIT, Copyright (c) 2018 Vlad Marica.
+- Portage Horizon : Léo, 2026.
