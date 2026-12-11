@@ -28,15 +28,16 @@ après la couche de la liste.
 | Comportement de l'original | État | Détail |
 |---|---|---|
 | Afficher le ping de chaque joueur en nombre | porté | Une ligne de texte par joueur listé, dessinée par `gui_layer_post` sur `minecraft:tab_list`. |
-| Texte à côté de la ligne du joueur | approximé | Les nombres forment une colonne alignée à droite, immédiatement à droite de la dernière colonne de joueurs de la liste. Ils ne sont pas dans la case de ping de la ligne : le build épinglé ne donne pas ce point de dessin. |
-| Remplacer l'icône de ping de la ligne | bloqué | Aucun crochet ne remplace l'icône. L'icône reste dessinée sous/à côté du nombre. Cause exacte : `tab_list_latency_draw` absent du build `F1BB66F`. |
-| Élargir la case de ping (13 → 58 px) | bloqué | La largeur de la liste est calculée par le jeu ; aucun crochet ne la change. Cause exacte : `tab_list_latency_width` absent du build `F1BB66F`. La colonne de nombres se place donc hors du panneau. |
+| Texte dans la case de ping de la ligne du joueur | porté | Chaque nombre est aligné à droite dans la case de ping (les 13 derniers pixels) de sa propre ligne, à 1 px du bord droit de la ligne. Le texte ne sort jamais de la ligne : s'il est plus large que la case, il s'arrête au bord gauche du contenu de la ligne (après le visage). |
+| Remplacer l'icône de ping de la ligne | approximé | Aucun crochet ne retire l'icône : le nombre est dessiné par-dessus, à sa place. Cause exacte : `tab_list_latency_draw` absent du build `F1BB66F`. |
+| Élargir la case de ping (13 → 58 px) | bloqué | La largeur de la liste est calculée par le jeu ; aucun crochet ne la change. Cause exacte : `tab_list_latency_width` absent du build `F1BB66F`. Un nombre plus large que 13 px recouvre donc la fin du nom du joueur le plus long, sans jamais quitter sa ligne. |
+| Plus de 20 joueurs (plusieurs colonnes) | porté | La liste répartit les joueurs en colonnes (20 rangées au plus, `index / lignes` comme dans le jeu) et chaque colonne de joueurs a sa propre colonne de pings. Deux nombres ne peuvent donc plus se superposer : la 0.1.1 les dessinait tous dans une seule colonne hors du panneau, et les joueurs au-delà de la vingtième ligne tombaient sur la même position. |
 | Ombre portée sous le texte | porté | L'original appelle `GuiGraphics.drawString(font, texte, x, y, couleur)`, qui dessine une ombre ; le port passe `shadow = true`. |
 | Lire la latence de chaque joueur (`PlayerInfo.getLatency`) | porté | `client_tab_list().entries[].latency`, même valeur (moyenne lissée par le serveur, négative si inconnue). |
 | Afficher aussi le joueur local | porté | La liste du client contient le joueur local ; il a sa ligne comme les autres. |
 | Afficher quand la latence est inconnue (par ex. `-1ms` en gris) | porté | Aucun test de signe avant le dessin, comme dans l'original. |
 | Ordre des lignes | porté | `client_tab_list()` donne les entrées dans l'ordre dessiné par le jeu. |
-| Position verticale des lignes | approximé | Recopiée du code de rendu du build épinglé : 10 px du haut, 9 px par ligne, 20 lignes par colonne, 9 + 1 px par ligne d'en-tête. Un objectif `list` (score à droite des noms) élargit le panneau sans que le mod puisse le lire : les nombres sont alors un peu à gauche de la bonne position. |
+| Position des lignes | approximé | Recopiée du code de rendu du build épinglé : 10 px du haut, 9 px par ligne, 20 lignes par colonne, 5 px entre deux colonnes, 9 + 1 px par ligne d'en-tête ; la case de ping est la fin de chaque ligne. Un objectif `list` (score à droite des noms) élargit les lignes sans que le mod puisse le lire : les cases sont alors un peu à gauche de la bonne position. |
 | Largeur de nom pour le calcul | porté | `ClientHost::text_width` sur le texte affiché de chaque joueur, la même mesure que le jeu. |
 | Colonne de visage | approximé | Le jeu ajoute 9 px quand il dessine les têtes (mode en ligne). Le port le suppose toujours vrai ; un serveur hors mode en ligne décale les nombres de 9 px vers la droite. Cette information n'est pas lisible par un mod. |
 | Écran étroit, liste à plusieurs colonnes | porté | Les rangées sont réparties en colonnes au-delà de 20 joueurs, comme le jeu, et la colonne est ramenée dans l'écran. |
@@ -95,8 +96,10 @@ dans un nightly plus récent du dépôt Horizon : avec eux, le texte remplace l'
   `cargo clippy --all-targets` : voir le récapitulatif de livraison.
 - Les tests unitaires de `src/logic.rs` couvrent les trois couleurs d'ancrage, l'arrondi de Java, le format
   `%d` et ses drapeaux, la validation des couleurs, la lecture du fichier de config, la visibilité de la
-  liste (touche, F1, monde solo), la géométrie de la liste (une ligne, en-tête, deux colonnes, écran
-  étroit), et le manifeste contre les champs du schéma épinglé.
+  liste (touche, F1, monde solo), la géométrie de la liste (une ligne, en-tête, quatre colonnes, écran
+  étroit), le placement du texte dans la case de ping (alignement à droite, ping à quatre chiffres sur un
+  nom long, aucune position partagée sur une liste de 80 joueurs), et le manifeste contre les champs du
+  schéma épinglé.
 - Le rendu en jeu n'a pas pu être observé ici : aucun client Horizon n'est disponible dans cet
   environnement. À vérifier en jeu : Tab dans un monde, puis chacun des quatre réglages.
 - Note de test : dans un monde solo avec un seul joueur, le jeu n'affiche pas la liste des joueurs, même

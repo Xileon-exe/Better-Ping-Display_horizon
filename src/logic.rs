@@ -48,8 +48,9 @@ pub const COLUMN_GAP: i32 = 5;
 pub const PANEL_TOP: i32 = 10;
 /// The pinned game's free margin at each side of the screen.
 pub const PANEL_MARGIN: i32 = 50;
-/// The gap this port leaves between the list's right edge and the ping column.
-pub const PING_COLUMN_GAP: i32 = 3;
+/// The margin this port keeps between the ping text and the right edge of its
+/// row, so the text's shadow stays inside the row's band.
+pub const PING_TEXT_MARGIN: i32 = 1;
 
 /// `ColorUtil.getRed`.
 fn red(color: u32) -> i32 {
@@ -262,20 +263,26 @@ impl Settings {
     }
 }
 
-/// Where the ping column sits, and where each listed row starts.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct PingColumn {
-    /// The x every ping text is right-aligned to.
+/// One listed player's own latency column: the last 13 px of their row.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct PingRow {
+    /// The x the ping text is right-aligned to: one pixel inside the row's
+    /// right edge, so the text and its shadow stay on the row.
     pub right: i32,
-    /// The top of each row, in the list's drawn order.
-    pub tops: Vec<i32>,
+    /// The top of the row's 9 px band.
+    pub top: i32,
+    /// The row's first text column, after its face: text never starts left of
+    /// this x, so it cannot leave the row on the name's side.
+    pub content_left: i32,
 }
 
-/// The pinned game's player-list layout: the rows it draws, the columns, the
-/// width of one player's slot, and the panel's left and right edges.
+/// The pinned game's player-list layout (`tab_list::build_layout`): the rows
+/// per column, the number of columns, the left edge of the first column and
+/// the width of one player's slot.
 struct Panel {
     rows: i32,
-    right: i32,
+    left: i32,
+    slot_width: i32,
 }
 
 fn panel_geometry(slots: i32, max_name: i32, screen_width: i32) -> Option<Panel> {
@@ -288,46 +295,61 @@ fn panel_geometry(slots: i32, max_name: i32, screen_width: i32) -> Option<Panel>
         cols += 1;
         rows = (slots + cols - 1) / cols;
     }
+    // The game's own line, with 9 px for the face, the widest name and the
+    // 13 px latency column in every slot, capped to the screen.
     let slot_width = (cols * (FACE_WIDTH + max_name + VANILLA_LATENCY_WIDTH))
         .min(screen_width - PANEL_MARGIN)
         / cols;
     let left = screen_width / 2 - (slot_width * cols + (cols - 1) * COLUMN_GAP) / 2;
-    let right = left + (cols - 1) * (slot_width + COLUMN_GAP) + slot_width;
-    Some(Panel { rows, right })
+    Some(Panel {
+        rows,
+        left,
+        slot_width,
+    })
 }
 
-/// The ping column for a list of `name_widths` (one per listed entry, in drawn
-/// order), on a screen `screen_width` wide, with `header_lines` lines above the
-/// list and `widest_label` the widest ping text.
+/// One latency column per listed player, in drawn order: `name_widths` holds
+/// each entry's drawn name width, on a screen `screen_width` wide, with
+/// `header_lines` lines above the list.
 ///
-/// The game keeps its own column width and its own icon, so this port cannot
-/// widen a row; the numbers stand in a column just right of the panel's last
-/// player column, right-aligned, one per row. See `PARITY.md`.
-pub fn ping_column(
+/// The game gives every row a 13 px latency column at its right end and keeps
+/// its own ping icon there. This port cannot widen that column, so each number
+/// goes in its own row's column, right-aligned, and is kept inside the row's
+/// band. Players past 20 rows wrap into new columns, and each column of players
+/// gets its own ping column, as the game lays it out. See `PARITY.md`.
+pub fn ping_rows(
     name_widths: &[i32],
     screen_width: i32,
     header_lines: i32,
-    widest_label: i32,
-) -> Option<PingColumn> {
+) -> Option<Vec<PingRow>> {
     let slots = i32::try_from(name_widths.len()).ok()?;
     let max_name = name_widths.iter().copied().max().unwrap_or(0);
     let panel = panel_geometry(slots, max_name, screen_width)?;
-    let right = (panel.right + PING_COLUMN_GAP + widest_label.max(0))
-        .min(screen_width - 2)
-        .max(panel.right + 1);
 
-    let mut tops = Vec::with_capacity(name_widths.len());
     let top = PANEL_TOP
         + if header_lines > 0 {
             header_lines * ROW_HEIGHT + 1
         } else {
             0
         };
+    let mut rows = Vec::with_capacity(name_widths.len());
     for index in 0..slots {
-        let row = index % panel.rows;
-        tops.push(top + row * ROW_HEIGHT);
+        let slot_left = panel.left + (index / panel.rows) * (panel.slot_width + COLUMN_GAP);
+        rows.push(PingRow {
+            right: slot_left + panel.slot_width - PING_TEXT_MARGIN,
+            top: top + (index % panel.rows) * ROW_HEIGHT,
+            content_left: slot_left + FACE_WIDTH,
+        });
     }
-    Some(PingColumn { right, tops })
+    Some(rows)
+}
+
+/// The x a ping text of `text_width` starts at: right-aligned in `row`'s
+/// latency column, and never left of the row's content edge, so a four-digit
+/// ping on a long name still starts inside the row.
+pub fn ping_text_x(row: &PingRow, text_width: i32) -> i32 {
+    let right_aligned = row.right - text_width.max(0);
+    right_aligned.max(row.content_left)
 }
 
 /// Whether the game draws the player list this frame, from the pinned build's
@@ -609,45 +631,94 @@ mod tests {
         assert_eq!(parse_settings(text).text_format, "%d#ms");
     }
 
+    fn rows_for(name_widths: &[i32], screen_width: i32, header_lines: i32) -> Vec<PingRow> {
+        ping_rows(name_widths, screen_width, header_lines).expect("a ping row per player")
+    }
+
     #[test]
-    fn one_player_sits_at_the_top_of_a_centred_panel() {
+    fn one_player_gets_the_last_pixels_of_its_row() {
         // Slot 9 + 40 + 13 = 62 wide, centred on an 800 px screen.
-        let column = ping_column(&[40], 800, 0, 30).expect("a column");
-        assert_eq!(column.right, 464);
-        assert_eq!(column.tops, [10]);
+        let rows = rows_for(&[40], 800, 0);
+        assert_eq!(rows.len(), 1);
+        assert_eq!(rows[0].top, 10);
+        assert_eq!(rows[0].content_left, 378);
+        // The row ends at 369 + 62 = 431; the text stops one pixel earlier.
+        assert_eq!(rows[0].right, 430);
     }
 
     #[test]
     fn a_header_pushes_the_rows_down() {
-        let column = ping_column(&[40, 40], 800, 2, 30).expect("a column");
+        let rows = rows_for(&[40, 40], 800, 2);
         // Two lines of 9 px, plus one pixel of padding.
-        assert_eq!(column.tops, [29, 38]);
+        assert_eq!(rows.iter().map(|row| row.top).collect::<Vec<_>>(), [29, 38]);
     }
 
     #[test]
-    fn past_twenty_players_the_list_uses_two_columns() {
-        let widths = [40; 25];
-        let column = ping_column(&widths, 800, 0, 30).expect("a column");
-        assert_eq!(column.tops.len(), 25);
-        // Column 0 holds rows 0..=12, column 1 starts a new top row.
-        assert_eq!(column.tops[0], 10);
-        assert_eq!(column.tops[12], 10 + 12 * 9);
-        assert_eq!(column.tops[13], 10);
-        // Two columns of 62 and a 5 px gap end at 465; 3 px gap and 30 px of text.
-        assert_eq!(column.right, 498);
+    fn a_four_digit_ping_on_a_long_name_stays_inside_its_row() {
+        // `1234ms` is about 36 px on the game's font, well past the 13 px
+        // column, so the clamp and the row's own edges both matter.
+        let rows = rows_for(&[120, 40, 90], 800, 0);
+        for row in &rows {
+            let width = 36;
+            let x = ping_text_x(row, width);
+            assert!(
+                x >= row.content_left,
+                "text starts left of the row: {row:?}"
+            );
+            assert!(x + width <= row.right, "text leaves the row: {row:?}");
+        }
     }
 
     #[test]
-    fn the_text_stays_on_the_screen() {
+    fn the_text_is_right_aligned_in_the_latency_column() {
+        let row = rows_for(&[40], 800, 0)[0];
+        // A 30 px text ends at `right`, so it starts 30 px left of it.
+        assert_eq!(ping_text_x(&row, 30), row.right - 30);
+        // A text wider than the row's content starts at the row's content edge.
+        assert_eq!(ping_text_x(&row, 400), row.content_left);
+    }
+
+    #[test]
+    fn past_twenty_players_every_column_has_its_own_ping_column() {
+        let rows = rows_for(&[40; 25], 800, 0);
+        assert_eq!(rows.len(), 25);
+        // 13 rows in each of 2 columns.
+        assert_eq!(rows[0].top, 10);
+        assert_eq!(rows[12].top, 10 + 12 * 9);
+        assert_eq!(rows[13].top, 10);
+        // The second column of players starts 5 px right of the first.
+        assert_eq!(rows[0].right, 397);
+        assert_eq!(rows[13].right, 464);
+    }
+
+    #[test]
+    fn no_two_numbers_share_a_place_on_a_full_list() {
+        // The overlay draws at most 80 players: 4 columns of 20 rows.
+        let rows = rows_for(&[40; 80], 800, 0);
+        assert_eq!(rows.len(), 80);
+        let mut places: Vec<(i32, i32)> = rows.iter().map(|row| (row.right, row.top)).collect();
+        places.sort_unstable();
+        places.dedup();
+        assert_eq!(places.len(), 80, "two numbers land on the same spot");
+        assert_eq!(rows[0].right, 330);
+        assert_eq!(rows[79].right, 531);
+        assert_eq!(rows[79].top, 10 + 19 * 9);
+    }
+
+    #[test]
+    fn the_ping_column_stays_on_a_narrow_screen() {
         // A wide list on a narrow screen cannot push the column off the edge.
-        let column = ping_column(&[200; 5], 400, 0, 60).expect("a column");
-        assert!(column.right <= 398);
+        let rows = rows_for(&[200; 5], 400, 0);
+        for row in &rows {
+            assert!(row.right <= 398, "column off the screen: {row:?}");
+            assert!(row.content_left >= 0);
+        }
     }
 
     #[test]
     fn no_players_and_no_room_have_no_column() {
-        assert!(ping_column(&[], 800, 0, 30).is_none());
-        assert!(ping_column(&[40], 60, 0, 30).is_none());
+        assert!(ping_rows(&[], 800, 0).is_none());
+        assert!(ping_rows(&[40], 60, 0).is_none());
     }
 
     #[test]

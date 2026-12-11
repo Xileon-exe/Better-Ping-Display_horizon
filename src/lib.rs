@@ -71,9 +71,9 @@ impl Hooks for BetterPingDisplay {
     }
 
     /// After the player list draws: one ping per listed row, in the original's
-    /// colours and format. This build has no ping slot of its own for a mod, so
-    /// the numbers stand in a column just right of the list's last player
-    /// column, right-aligned, one per row.
+    /// colours and format. This build gives a mod no ping slot of its own, so
+    /// each number goes in the 13 px latency column at the right end of its own
+    /// player row, right-aligned, and never leaves that row.
     ///
     /// The hook runs at every frame, so the mod first asks whether the game is
     /// showing the list: the player-list key mapping, the F1 state, and the
@@ -111,10 +111,8 @@ impl Hooks for BetterPingDisplay {
 
         let mut name_widths = Vec::with_capacity(tab.entries.len());
         let mut labels = Vec::with_capacity(tab.entries.len());
-        let mut widest = 0.0_f32;
         for entry in &tab.entries {
             let label = logic::format_ping(&settings.text_format, entry.latency);
-            widest = widest.max(event.draw.text_width(&label));
             name_widths.push(host.text_width(&entry.display).unwrap_or(0));
             labels.push(label);
         }
@@ -124,24 +122,19 @@ impl Hooks for BetterPingDisplay {
                 .map_or(0, |lines| lines.len() as i32)
         });
 
-        let Some(column) = logic::ping_column(
-            &name_widths,
-            screen_width,
-            header_lines,
-            widest.ceil() as i32,
-        ) else {
+        let Some(rows) = logic::ping_rows(&name_widths, screen_width, header_lines) else {
             return;
         };
 
         for (index, label) in labels.iter().enumerate() {
-            let Some(top) = column.tops.get(index) else {
+            let Some(row) = rows.get(index) else {
                 continue;
             };
             let width = event.draw.text_width(label).ceil() as i32;
             let color = settings.text_color_for(tab.entries[index].latency);
             event.draw.text(
                 label,
-                [(column.right - width) as f32, *top as f32],
+                [logic::ping_text_x(row, width) as f32, row.top as f32],
                 color,
                 true,
             );
