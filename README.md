@@ -7,10 +7,10 @@ Le mod affiche le ping de chaque joueur en millisecondes dans la liste des joueu
 barres de connexion. Il fonctionne seul côté client : le serveur n'a pas besoin de l'avoir.
 
 - Identifiant du mod : `betterpingdisplay`
-- Version : `0.1.1` (version de test)
+- Version : `0.1.3` (version de test)
 - Auteur du port : Léo — auteur d'origine : vladmarica (Quintinity)
 - Licence : MIT, celle de l'original (voir [LICENSE](LICENSE))
-- API mod : 0.2, build Horizon `F1BB66F`, toolchain Rust 1.99.1
+- API mod : 0.2, build Horizon `11CD443`, toolchain Rust 1.99.1
 - Côté : `client` seulement
 
 ## Installation
