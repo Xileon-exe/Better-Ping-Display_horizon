@@ -1,0 +1,11 @@
+{
+  "betterpingdisplay.configuration.title": "Настройки Better Ping Display",
+  "betterpingdisplay.configuration.autoColorText": "Автоматически красить текст пинга",
+  "betterpingdisplay.configuration.autoColorText.tooltip": "Красит пинг игрока по задержке. Например, низкая задержка — зелёный, высокая — красный",
+  "betterpingdisplay.configuration.renderPingBars": "Показывать полоски пинга",
+  "betterpingdisplay.configuration.renderPingBars.tooltip": "Рисует также стандартные полоски пинга Minecraft.",
+  "betterpingdisplay.configuration.textColor": "Цвет текста пинга",
+  "betterpingdisplay.configuration.textColor.tooltip": "Цвет текста пинга. Работает, только если «autoColorPingText» выключено.",
+  "betterpingdisplay.configuration.textFormatString": "Формат текста пинга",
+  "betterpingdisplay.configuration.textFormatString.tooltip": "Строка формата текста пинга. Должна содержать «%d», вместо которого подставляется значение пинга."
+}

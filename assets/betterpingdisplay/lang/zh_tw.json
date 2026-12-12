@@ -1,0 +1,11 @@
+{
+  "betterpingdisplay.configuration.title": "Better Ping Display 設定",
+  "betterpingdisplay.configuration.autoColorText": "自動替延遲文字上色",
+  "betterpingdisplay.configuration.autoColorText.tooltip": "依延遲為每位玩家的 ping 上色。例如：低延遲為綠色，高延遲為紅色",
+  "betterpingdisplay.configuration.renderPingBars": "顯示延遲條",
+  "betterpingdisplay.configuration.renderPingBars.tooltip": "同時繪製 Minecraft 預設的延遲條。",
+  "betterpingdisplay.configuration.textColor": "延遲文字顏色",
+  "betterpingdisplay.configuration.textColor.tooltip": "延遲文字的顏色。僅在關閉「autoColorPingText」時有效。",
+  "betterpingdisplay.configuration.textFormatString": "延遲文字格式",
+  "betterpingdisplay.configuration.textFormatString.tooltip": "延遲文字的格式字串。必須包含「%d」，它會被實際的延遲值取代。"
+}

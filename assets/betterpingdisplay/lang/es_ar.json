@@ -1,0 +1,11 @@
+{
+  "betterpingdisplay.configuration.title": "Configuración de Better Ping Display",
+  "betterpingdisplay.configuration.autoColorText": "Colorear automáticamente el texto del ping",
+  "betterpingdisplay.configuration.autoColorText.tooltip": "Colorea el ping de cada jugador según su latencia. Por ejemplo, latencia baja = verde, latencia alta = rojo",
+  "betterpingdisplay.configuration.renderPingBars": "Mostrar barras de ping",
+  "betterpingdisplay.configuration.renderPingBars.tooltip": "También dibuja las barras de ping de Minecraft.",
+  "betterpingdisplay.configuration.textColor": "Color del texto del ping",
+  "betterpingdisplay.configuration.textColor.tooltip": "El color del texto del ping. Solo funciona cuando \"autoColorPingText\" está apagado.",
+  "betterpingdisplay.configuration.textFormatString": "Formato del texto del ping",
+  "betterpingdisplay.configuration.textFormatString.tooltip": "La cadena de formato del texto del ping. Tiene que incluir un \"%d\", que se reemplaza por el valor real del ping."
+}

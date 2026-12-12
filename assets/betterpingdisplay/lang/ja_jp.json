@@ -1,0 +1,11 @@
+{
+  "betterpingdisplay.configuration.title": "Better Ping Display の設定",
+  "betterpingdisplay.configuration.autoColorText": "Ping テキストを自動で色分け",
+  "betterpingdisplay.configuration.autoColorText.tooltip": "各プレイヤーの Ping を遅延に応じて色分けします。例：遅延が小さいと緑、大きいと赤",
+  "betterpingdisplay.configuration.renderPingBars": "Ping バーを表示",
+  "betterpingdisplay.configuration.renderPingBars.tooltip": "Minecraft 標準の Ping バーも描画します。",
+  "betterpingdisplay.configuration.textColor": "Ping テキストの色",
+  "betterpingdisplay.configuration.textColor.tooltip": "Ping テキストの色です。「autoColorPingText」がオフのときだけ機能します。",
+  "betterpingdisplay.configuration.textFormatString": "Ping テキストの書式",
+  "betterpingdisplay.configuration.textFormatString.tooltip": "Ping テキストの書式文字列です。実際の Ping 値に置き換わる \"%d\" を含める必要があります。"
+}

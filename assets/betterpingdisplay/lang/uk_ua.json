@@ -1,0 +1,11 @@
+{
+  "betterpingdisplay.configuration.title": "Налаштування Better Ping Display",
+  "betterpingdisplay.configuration.autoColorText": "Автоматично фарбувати текст пінгу",
+  "betterpingdisplay.configuration.autoColorText.tooltip": "Фарбує пінг гравця за затримкою. Наприклад, низька затримка — зелений, висока — червоний",
+  "betterpingdisplay.configuration.renderPingBars": "Показувати смуги пінгу",
+  "betterpingdisplay.configuration.renderPingBars.tooltip": "Малює також стандартні смуги пінгу Minecraft.",
+  "betterpingdisplay.configuration.textColor": "Колір тексту пінгу",
+  "betterpingdisplay.configuration.textColor.tooltip": "Колір тексту пінгу. Працює, лише якщо «autoColorPingText» вимкнено.",
+  "betterpingdisplay.configuration.textFormatString": "Формат тексту пінгу",
+  "betterpingdisplay.configuration.textFormatString.tooltip": "Рядок формату тексту пінгу. Має містити «%d», який замінюється значенням пінгу."
+}
