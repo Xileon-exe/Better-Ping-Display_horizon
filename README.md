@@ -8,7 +8,7 @@ barres de connexion. Il fonctionne seul côté client : le serveur n'a pas besoi
 
 - Identifiant du mod : `betterpingdisplay`
 - Version : `0.1.5` (version de test)
-- Auteur du port : Léo — auteur d'origine : vladmarica (Quintinity)
+- Auteur du port : Xileon-exe — auteur d'origine : vladmarica (Quintinity)
 - Licence : MIT, celle de l'original (voir [LICENSE](LICENSE))
 - API mod : 0.2, build Horizon `11CD443`, toolchain Rust 1.99.1
 - Côté : `client` seulement
@@ -123,4 +123,4 @@ PARITY.md             relevé de parité avec l'original
 
 - Mod d'origine : [Better Ping Display](https://github.com/vladmarica/better-ping-display) par vladmarica
   (Quintinity), licence MIT, Copyright (c) 2018 Vlad Marica.
-- Portage Horizon : Léo, 2026.
+- Portage Horizon : Xileon-exe, 2026.

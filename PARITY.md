@@ -79,7 +79,7 @@ après la couche de la liste.
 | Comportement de l'original | État | Détail |
 |---|---|---|
 | Mod client seul, serveur vanilla accepté | porté | `side = "client"` dans le manifeste ; aucun crochet serveur, aucune dépendance de serveur. |
-| Licence MIT conservée, auteur d'origine crédité | porté | Texte de la licence inchangé, avec `Copyright (c) 2018 Vlad Marica` et `Copyright (c) 2026 Léo (Horizon port)`. Le crédit passe par `credits`, `homepage`, `license` et `license_url` : `ported_from` existe dans un schéma plus récent mais pas dans celui de `F1BB66F`, qui refuse tout champ inconnu. |
+| Licence MIT conservée, auteur d'origine crédité | porté | Texte de la licence inchangé, avec `Copyright (c) 2018 Vlad Marica` et `Copyright (c) 2026 Xileon-exe (Horizon port)`. Le crédit passe par `credits`, `homepage`, `license` et `license_url` : `ported_from` existe dans un schéma plus récent mais pas dans celui de `F1BB66F`, qui refuse tout champ inconnu. |
 | Le manifeste ne porte que des champs connus du schéma épinglé | porté | Test unitaire `the_manifest_holds_only_fields_the_pinned_schema_knows`, plus `the_manifest_version_matches_the_crate` : un champ inconnu ou une version qui ne suit pas `Cargo.toml` fait échouer `cargo test`. |
 | Icône du mod | porté | `icon.png` : le logo de l'original (234 × 94) centré sur un carré transparent de 234 × 234. |
 
