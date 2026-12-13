@@ -51,6 +51,12 @@ pub const PANEL_MARGIN: i32 = 50;
 /// The margin this port keeps between the ping text and the right edge of its
 /// row, so the text's shadow stays inside the row's band.
 pub const PING_TEXT_MARGIN: i32 = 1;
+/// The pinned game's ping icon (`icon/ping_5`): 10 x 8 pixels, drawn at the
+/// right end of the row's 13 px latency column.
+pub const VANILLA_PING_ICON_WIDTH: i32 = 10;
+/// How far the icon's left edge sits inside the row: `slot_width - 11`, as
+/// `tab_list` draws it.
+pub const VANILLA_PING_ICON_INSET: i32 = 11;
 
 /// `ColorUtil.getRed`.
 fn red(color: u32) -> i32 {
@@ -336,7 +342,9 @@ pub fn ping_rows(
     for index in 0..slots {
         let slot_left = panel.left + (index / panel.rows) * (panel.slot_width + COLUMN_GAP);
         rows.push(PingRow {
-            right: slot_left + panel.slot_width - PING_TEXT_MARGIN,
+            // The game's icon keeps the row's last 11 px (`slot_width - 11` is its left
+            // edge); the number ends one pixel before it instead of over it.
+            right: slot_left + panel.slot_width - VANILLA_PING_ICON_INSET - PING_TEXT_MARGIN,
             top: top + (index % panel.rows) * ROW_HEIGHT,
             content_left: slot_left + FACE_WIDTH,
         });
@@ -642,8 +650,9 @@ mod tests {
         assert_eq!(rows.len(), 1);
         assert_eq!(rows[0].top, 10);
         assert_eq!(rows[0].content_left, 378);
-        // The row ends at 369 + 62 = 431; the text stops one pixel earlier.
-        assert_eq!(rows[0].right, 430);
+        // The row ends at 369 + 62 = 431; the game's ping icon keeps the last 11 px
+        // and the text stops one pixel before it.
+        assert_eq!(rows[0].right, 419);
     }
 
     #[test]
@@ -687,8 +696,8 @@ mod tests {
         assert_eq!(rows[12].top, 10 + 12 * 9);
         assert_eq!(rows[13].top, 10);
         // The second column of players starts 5 px right of the first.
-        assert_eq!(rows[0].right, 397);
-        assert_eq!(rows[13].right, 464);
+        assert_eq!(rows[0].right, 386);
+        assert_eq!(rows[13].right, 453);
     }
 
     #[test]
@@ -700,8 +709,8 @@ mod tests {
         places.sort_unstable();
         places.dedup();
         assert_eq!(places.len(), 80, "two numbers land on the same spot");
-        assert_eq!(rows[0].right, 330);
-        assert_eq!(rows[79].right, 531);
+        assert_eq!(rows[0].right, 319);
+        assert_eq!(rows[79].right, 520);
         assert_eq!(rows[79].top, 10 + 19 * 9);
     }
 
