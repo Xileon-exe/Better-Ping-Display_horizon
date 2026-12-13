@@ -2,7 +2,7 @@
 //! player list, with the original mod's colour and format settings.
 //!
 //! A client mod. The original is vladmarica's Better Ping Display (MIT); this
-//! port is by Léo. `PARITY.md` lists what this Horizon build lets it keep.
+//! port is by Xileon-exe. `PARITY.md` lists what this Horizon build lets it keep.
 
 mod logic;
 
