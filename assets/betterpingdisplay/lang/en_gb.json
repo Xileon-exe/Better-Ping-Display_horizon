@@ -2,10 +2,13 @@
   "betterpingdisplay.configuration.title": "Better Ping Display Settings",
   "betterpingdisplay.configuration.autoColorText": "Auto-colour Ping Text",
   "betterpingdisplay.configuration.autoColorText.tooltip": "Whether to colour player's ping based on their latency.  E.g, low latency = green, high latency = red",
+  "betterpingdisplay.configuration.enabled": "Enable Better Ping Display",
+  "betterpingdisplay.configuration.enabled.tooltip": "If false, the mod draws no ping number in the player list",
   "betterpingdisplay.configuration.renderPingBars": "Render Ping Bars",
   "betterpingdisplay.configuration.renderPingBars.tooltip": "Whether to also render the default Minecraft ping bars.",
   "betterpingdisplay.configuration.textColor": "Ping Text Colour",
   "betterpingdisplay.configuration.textColor.tooltip": "The ping text colour to use. Only works whens \"autoColorPingText\" is false.",
   "betterpingdisplay.configuration.textFormatString": "Ping Text Format String",
-  "betterpingdisplay.configuration.textFormatString.tooltip": "The format string for ping text. Must include a \"%d\", which will be replaced dynamically by the actual ping value."
+  "betterpingdisplay.configuration.textFormatString.tooltip": "The format string for ping text. Must include a \"%d\", which will be replaced dynamically by the actual ping value.",
+  "betterpingdisplay.key.toggle": "Toggle ping numbers"
 }

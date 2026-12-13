@@ -2,10 +2,13 @@
   "betterpingdisplay.configuration.title": "Better Ping Display Einstellungen",
   "betterpingdisplay.configuration.autoColorText": "Ping-Text automatisch einfärben",
   "betterpingdisplay.configuration.autoColorText.tooltip": "Färbt den Ping jedes Spielers nach seiner Latenz ein. Z. B. niedrige Latenz = grün, hohe Latenz = rot",
+  "betterpingdisplay.configuration.enabled": "Better Ping Display aktivieren",
+  "betterpingdisplay.configuration.enabled.tooltip": "Wenn aus, zeigt das Mod keine Ping-Zahl in der Spielerliste",
   "betterpingdisplay.configuration.renderPingBars": "Ping-Balken anzeigen",
   "betterpingdisplay.configuration.renderPingBars.tooltip": "Ob auch die Standard-Ping-Balken von Minecraft gezeichnet werden.",
   "betterpingdisplay.configuration.textColor": "Farbe des Ping-Texts",
   "betterpingdisplay.configuration.textColor.tooltip": "Die Farbe des Ping-Texts. Wirkt nur, wenn \"autoColorPingText\" aus ist.",
   "betterpingdisplay.configuration.textFormatString": "Format des Ping-Texts",
-  "betterpingdisplay.configuration.textFormatString.tooltip": "Das Format des Ping-Texts. Muss ein \"%d\" enthalten, das durch den aktuellen Ping-Wert ersetzt wird."
+  "betterpingdisplay.configuration.textFormatString.tooltip": "Das Format des Ping-Texts. Muss ein \"%d\" enthalten, das durch den aktuellen Ping-Wert ersetzt wird.",
+  "betterpingdisplay.key.toggle": "Ping-Zahlen umschalten"
 }

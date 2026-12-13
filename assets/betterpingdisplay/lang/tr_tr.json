@@ -2,10 +2,13 @@
   "betterpingdisplay.configuration.title": "Better Ping Display Ayarları",
   "betterpingdisplay.configuration.autoColorText": "Ping metnini otomatik renklendir",
   "betterpingdisplay.configuration.autoColorText.tooltip": "Her oyuncunun pingini gecikmesine göre renklendirir. Örneğin düşük gecikme = yeşil, yüksek gecikme = kırmızı",
+  "betterpingdisplay.configuration.enabled": "Better Ping Display'i aç",
+  "betterpingdisplay.configuration.enabled.tooltip": "Kapalıysa mod oyuncu listesinde ping sayısı göstermez",
   "betterpingdisplay.configuration.renderPingBars": "Ping çubuklarını göster",
   "betterpingdisplay.configuration.renderPingBars.tooltip": "Minecraft'ın varsayılan ping çubuklarını da çizer.",
   "betterpingdisplay.configuration.textColor": "Ping metni rengi",
   "betterpingdisplay.configuration.textColor.tooltip": "Ping metninin rengi. Yalnızca \"autoColorPingText\" kapalıyken çalışır.",
   "betterpingdisplay.configuration.textFormatString": "Ping metni biçimi",
-  "betterpingdisplay.configuration.textFormatString.tooltip": "Ping metninin biçim dizesi. Gerçek ping değeriyle değişen \"%d\" içermelidir."
+  "betterpingdisplay.configuration.textFormatString.tooltip": "Ping metninin biçim dizesi. Gerçek ping değeriyle değişen \"%d\" içermelidir.",
+  "betterpingdisplay.key.toggle": "Ping sayılarını aç veya kapat"
 }

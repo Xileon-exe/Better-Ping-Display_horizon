@@ -2,10 +2,13 @@
   "betterpingdisplay.configuration.title": "sᵷuᴉʇʇǝS ʎɐꞁdsᴉᗡ ᵷuᴉԀ ɹǝʇʇǝᗺ",
   "betterpingdisplay.configuration.autoColorText": "ʇxǝ⟘ ᵷuᴉԀ ɹoꞁoɔ-oʇnⱯ",
   "betterpingdisplay.configuration.autoColorText.tooltip": "pǝɹ = ʎɔuǝʇɐꞁ ɥᵷᴉɥ 'uǝǝɹᵷ = ʎɔuǝʇɐꞁ ʍoꞁ 'ᵷ˙Ǝ  ˙ʎɔuǝʇɐꞁ ɹᴉǝɥʇ uo pǝsɐq ᵷuᴉd s,ɹǝʎɐꞁd ɹoꞁoɔ oʇ ɹǝɥʇǝɥM",
+  "betterpingdisplay.configuration.enabled": "ʎɐldsᴉᗡ ƃuᴉԀ ɹǝʇʇǝ𐐒 ǝlqɐuƎ",
+  "betterpingdisplay.configuration.enabled.tooltip": "ʇsᴉl ɹǝʎɐld ǝɥʇ uᴉ ɹǝqɯnu ƃuᴉd ou sʍɐɹp poɯ ǝɥʇ ,ǝslɐɟ ɟI",
   "betterpingdisplay.configuration.renderPingBars": "sɹɐᗺ ᵷuᴉԀ ɹǝpuǝᴚ",
   "betterpingdisplay.configuration.renderPingBars.tooltip": "˙sɹɐq ᵷuᴉd ʇɟɐɹɔǝuᴉW ʇꞁnɐɟǝp ǝɥʇ ɹǝpuǝɹ osꞁɐ oʇ ɹǝɥʇǝɥM",
   "betterpingdisplay.configuration.textColor": "ɹoꞁoƆ ʇxǝ⟘ ᵷuᴉԀ",
   "betterpingdisplay.configuration.textColor.tooltip": "˙ǝsꞁɐɟ sᴉ \"ʇxǝ⟘ᵷuᴉԀɹoꞁoƆoʇnɐ\" suǝɥʍ sʞɹoʍ ʎꞁuO ˙ǝsn oʇ ɹoꞁoɔ ʇxǝʇ ᵷuᴉd ǝɥ⟘",
   "betterpingdisplay.configuration.textFormatString": "ᵷuᴉɹʇS ʇɐɯɹoℲ ʇxǝ⟘ ᵷuᴉԀ",
-  "betterpingdisplay.configuration.textFormatString.tooltip": "˙ǝnꞁɐʌ ᵷuᴉd ꞁɐnʇɔɐ ǝɥʇ ʎq ʎꞁꞁɐɔᴉɯɐuʎp pǝɔɐꞁdǝɹ ǝq ꞁꞁᴉʍ ɥɔᴉɥʍ '\"%d\" ɐ ǝpnꞁɔuᴉ ʇsnW ˙ʇxǝʇ ᵷuᴉd ɹoɟ ᵷuᴉɹʇs ʇɐɯɹoɟ ǝɥ⟘"
+  "betterpingdisplay.configuration.textFormatString.tooltip": "˙ǝnꞁɐʌ ᵷuᴉd ꞁɐnʇɔɐ ǝɥʇ ʎq ʎꞁꞁɐɔᴉɯɐuʎp pǝɔɐꞁdǝɹ ǝq ꞁꞁᴉʍ ɥɔᴉɥʍ '\"%d\" ɐ ǝpnꞁɔuᴉ ʇsnW ˙ʇxǝʇ ᵷuᴉd ɹoɟ ᵷuᴉɹʇs ʇɐɯɹoɟ ǝɥ⟘",
+  "betterpingdisplay.key.toggle": "sɹǝqɯnu ƃuᴉd ǝlƃƃo⊥"
 }

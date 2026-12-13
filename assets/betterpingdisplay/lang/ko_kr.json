@@ -2,10 +2,13 @@
   "betterpingdisplay.configuration.title": "Better Ping Display 설정",
   "betterpingdisplay.configuration.autoColorText": "핑 텍스트 자동 색상",
   "betterpingdisplay.configuration.autoColorText.tooltip": "지연 시간에 따라 각 플레이어의 핑을 색으로 표시합니다. 예: 지연이 낮으면 초록, 높으면 빨강",
+  "betterpingdisplay.configuration.enabled": "Better Ping Display 사용",
+  "betterpingdisplay.configuration.enabled.tooltip": "끄면 플레이어 목록에 핑 숫자를 표시하지 않습니다",
   "betterpingdisplay.configuration.renderPingBars": "핑 막대 표시",
   "betterpingdisplay.configuration.renderPingBars.tooltip": "마인크래프트 기본 핑 막대도 함께 그립니다.",
   "betterpingdisplay.configuration.textColor": "핑 텍스트 색상",
   "betterpingdisplay.configuration.textColor.tooltip": "핑 텍스트의 색입니다. \"autoColorPingText\"가 꺼져 있을 때만 동작합니다.",
   "betterpingdisplay.configuration.textFormatString": "핑 텍스트 형식",
-  "betterpingdisplay.configuration.textFormatString.tooltip": "핑 텍스트의 형식 문자열입니다. 실제 핑 값으로 바뀌는 \"%d\"를 반드시 포함해야 합니다."
+  "betterpingdisplay.configuration.textFormatString.tooltip": "핑 텍스트의 형식 문자열입니다. 실제 핑 값으로 바뀌는 \"%d\"를 반드시 포함해야 합니다.",
+  "betterpingdisplay.key.toggle": "핑 숫자 전환"
 }

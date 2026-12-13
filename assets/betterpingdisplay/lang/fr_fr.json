@@ -2,10 +2,13 @@
   "betterpingdisplay.configuration.title": "Réglages de Better Ping Display",
   "betterpingdisplay.configuration.autoColorText": "Colorer automatiquement le texte du ping",
   "betterpingdisplay.configuration.autoColorText.tooltip": "Colore le ping de chaque joueur selon sa latence. Par exemple, latence faible = vert, latence élevée = rouge",
+  "betterpingdisplay.configuration.enabled": "Activer Better Ping Display",
+  "betterpingdisplay.configuration.enabled.tooltip": "Si désactivé, le mod n'affiche aucun nombre de ping dans la liste des joueurs",
   "betterpingdisplay.configuration.renderPingBars": "Afficher les barres de ping",
   "betterpingdisplay.configuration.renderPingBars.tooltip": "Affiche aussi les barres de ping de Minecraft.",
   "betterpingdisplay.configuration.textColor": "Couleur du texte du ping",
   "betterpingdisplay.configuration.textColor.tooltip": "La couleur du texte du ping. Ne fonctionne que si « autoColorPingText » est désactivé.",
   "betterpingdisplay.configuration.textFormatString": "Format du texte du ping",
-  "betterpingdisplay.configuration.textFormatString.tooltip": "Le format du texte du ping. Doit contenir un « %d », remplacé par la valeur réelle du ping."
+  "betterpingdisplay.configuration.textFormatString.tooltip": "Le format du texte du ping. Doit contenir un « %d », remplacé par la valeur réelle du ping.",
+  "betterpingdisplay.key.toggle": "Basculer les nombres de ping"
 }
