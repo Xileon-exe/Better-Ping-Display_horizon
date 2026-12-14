@@ -1,151 +1,114 @@
-# Better Ping Display — portage Horizon
+<div align="center">
 
-Portage du mod Minecraft Java **Better Ping Display** de [vladmarica](https://github.com/vladmarica/better-ping-display)
-(branche `1.21.x`, publié aussi sous le nom Quintinity) vers **Horizon**, en mod client WebAssembly.
+<img src="icon.png" width="96" alt="Better Ping Display icon">
 
-Le mod affiche le ping de chaque joueur en millisecondes dans la liste des joueurs (Tab), au lieu des seules
-barres de connexion. Il fonctionne seul côté client : le serveur n'a pas besoin de l'avoir.
+# Better Ping Display
 
-- Identifiant du mod : `betterpingdisplay`
-- Version : `1.0.0`
-- Auteur du port : Xileon-exe — auteur d'origine : vladmarica (Quintinity)
-- Licence : MIT, celle de l'original (voir [LICENSE](LICENSE))
-- API mod : 0.2, build Horizon `7ec3f5b` (Nightly 2026-12-13), toolchain Rust 1.99.1
-- Côté : `client` seulement
+[![Horizon](https://img.shields.io/badge/Horizon-26.3-2cc4d6?style=flat-square)](https://github.com/horizon-rust/horizon)
+[![Minecraft](https://img.shields.io/badge/Minecraft-Java%2026.3-62b47a?style=flat-square)](https://www.minecraft.net)
+[![Nightly](https://img.shields.io/badge/nightly-2026--12--13%207ec3f5b-8957e5?style=flat-square)](#install)
+[![Version](https://img.shields.io/badge/version-1.0.0-2cc4d6?style=flat-square)](https://github.com/Xileon-exe/Better-Ping-Display_horizon/releases)
+[![Licence](https://img.shields.io/badge/licence-MIT-blue?style=flat-square)](LICENSE)
 
-## Installation
+**Shows each player's ping in milliseconds on the player list, not just the connection bars.**
+[What it is](#what-it-is) | [What it does](#what-it-does) | [Why this port](#why-this-port) | [Install](#install) | [Settings](#settings) | [Development](#development) | [Contributors](#contributors) | [Credits](#credits) | [Licence](#licence)
 
-1. Copier `betterpingdisplay.hmod` dans `%APPDATA%\horizon\horizon-mods\`.
-2. Ajouter `mod.betterpingdisplay:true` dans `%APPDATA%\horizon\horizon-mods.txt`.
-3. Redémarrer le jeu, rejoindre un monde ou un serveur, et tenir Tab.
+</div>
 
-## Réglages
+## What it is
 
-Le fichier est `config/betterpingdisplay-client.toml`, avec le même nom et les mêmes clés que l'original.
-Il est écrit avec ses valeurs par défaut au premier lancement, et relu quand il change sur le disque.
+Better Ping Display is a client mod for Horizon, the Minecraft: Java Edition 26.3 client written in Rust. It is a port of [Better Ping Display](https://github.com/vladmarica/better-ping-display) by vladmarica (Quintinity).
 
-| Clé | Défaut | Effet |
-|---|---|---|
-| `textColor` | `#A0A0A0` | Couleur du texte du ping. Sans effet quand `autoColorText` est `true` |
-| `textFormatString` | `%dms` | Format du texte. Doit contenir `%d`, remplacé par la valeur du ping |
-| `renderPingBars` | `false` | Dans l'original : dessine aussi les barres de ping. Voir la limite ci-dessous |
-| `autoColorText` | `true` | Colore le ping selon la latence (bas = vert, haut = rouge) |
+The player list shows five bars for every player and nothing more: a player with 60 ms and a player with 180 ms can look the same. The mod writes the number of milliseconds in each player's own ping cell, coloured by the original's ladder. It is for players on a server who want to see who is lagging, and by how much.
 
-Couleurs automatiques, celles de l'original : `#00E676` à 0 ms, `#D6CD30` à 150 ms, `#E53935` à 300 ms et
-au-delà, `#535353` quand la latence est inconnue (valeur négative).
+## What it does
 
-L'interrupteur du mod est un réglage d'Horizon, sur la page du mod dans **Options > Mods** :
-**Enable Better Ping Display**, actif par défaut. Éteint, le mod ne dessine plus aucun nombre ; la liste
-garde les barres du jeu.
+### On the player list
 
-Une touche des **Options > Contrôles** bascule le même réglage en jeu, sous le nom « Toggle ping numbers ».
-Elle n'a **aucune touche par défaut** : tant que le joueur n'en choisit pas une, l'appui ne fait rien.
-La touche et l'interrupteur lisent et écrivent le même réglage, donc l'écran, la touche et la session
-suivante ne peuvent pas se contredire.
+Hold the player list key and each player's row shows the ping as a number, right-aligned in that player's own ping cell, inside the row. The number is drawn only while the list is displayed, and it follows the list's own rules: the F1 hidden HUD, the game setting that hides the list in a single-player world, and the list key people rebind.
 
-La page ne porte **aucune ligne de touche** : la touche se choisit uniquement dans **Options > Contrôles**,
-comme n'importe quelle autre liaison.
+### Colours and format
 
-**Ping Text Size** règle la taille du nombre : 50 %, 75 %, 100 % (le défaut), 125 % ou 150 %. La police du
-jeu n'a qu'une taille, donc toute taille autre que 100 % est dessinée par `gui_paint` sous une pose GUI qui
-met les glyphes à l'échelle. Le nombre est posé sur des pixels d'écran entiers (`gui_scale`), pour ne jamais
-dessiner les glyphes à une position fractionnaire, ce qui rendait le texte flou. Un texte plus petit laisse
-plus de place aux pseudos longs.
+Unless the automatic colours are off, the number follows the original's ladder: green at 0 ms, yellow at 150 ms, red at 300 ms and above, grey when the client does not know the latency. The text's colour and its format are read from the original's config file, so `%dms` can become `%d ms` or `ping: %d`.
 
-## Compiler
+### The text size
+
+The game's font has one size, so the mod draws the number under a GUI scale of its own, snapped to whole device pixels: that keeps the digits sharp instead of blurring them on a fraction of a pixel. **Ping Text Size** offers 50, 75, 100, 125 and 150 percent; 100 is the default. A smaller size leaves more room for long player names.
+
+### The switch and the binding
+
+One switch on the mod's page in **Options → Mods** turns the numbers off and on. A binding in **Options → Controls** flips the same switch in game; it has no default key, so it does nothing until you choose one. Both write the same setting, so the page, the key and the next session cannot disagree.
+
+## Why this port
+
+- **The game's own cell.** The number sits in the ping cell the list already reserves for that player, so it lines up with the rows and never floats over a name. The row's geometry is copied from the game's own layout code, not invented.
+- **One cell per player.** Past 20 players the list grows a second column, and each column of players gets its own column of pings; the number never lands on another player's row.
+- **The original's config file, kept as it is.** `config/betterpingdisplay-client.toml` keeps the original's four keys, their names and their comments. The mod's own page adds the switch and the text size, which the original kept in a NeoForge screen that does not exist on Horizon.
+- **The original's `Math.round`.** The colour rounding follows Java's rule, not Rust's `f32::round`, which differs on negative values.
+- **17 language files, 33 unit tests.** The tests cover the colours, the format string, the config parsing, the row geometry and the text snap; they need no game.
+
+What the platform cannot do is written down in [`PARITY.md`](PARITY.md): the newer builds' dedicated ping-icon hook does not exist in this one, so the game's own ping icon stays drawn under the number, and `renderPingBars` has no effect here.
+
+## Install
+
+1. Download `betterpingdisplay.hmod` from the [releases page](https://github.com/Xileon-exe/Better-Ping-Display_horizon/releases).
+2. Put it in `%APPDATA%\horizon\horizon-mods\`.
+3. Enable **Better Ping Display** in **Options → Mods** if it is not already on.
+4. Press **Play**.
+
+The package is compiled against the pinned Nightly, Horizon build `7ec3f5b` (Nightly 2026-12-13). A package built for another build is refused at load time: install the version that names the build you play.
+
+## Settings
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| Enable Better Ping Display | On | Draws the ping numbers on the player list. Off leaves the game's bars alone. |
+| Ping Text Size | 100% | The number's size: 50, 75, 100, 125 or 150 percent. |
+
+The rest is in `config/betterpingdisplay-client.toml`, the original's file:
+
+| Key | Default | What it does |
+| --- | --- | --- |
+| `textColor` | `#A0A0A0` | The number's colour. No effect while `autoColorText` is on. |
+| `textFormatString` | `%dms` | The text's format; `%d` is replaced by the ping. |
+| `renderPingBars` | `false` | Draws the ping bars too in the original; on this build the game's icon stays drawn, so the option has no effect. |
+| `autoColorText` | `true` | Colours the number by the latency, green to red. |
+
+The toggle binding is in **Options → Controls**, under **Toggle ping numbers**. It has no default key.
+
+## Development
 
 ```sh
-cargo horizon-mod build --wasm    # écrit target/horizon-mod/betterpingdisplay.hmod
-cargo horizon-mod check
-cargo test
-cargo fmt --check
-cargo clippy --all-targets
+cargo horizon-mod build --wasm
 ```
 
-`cargo horizon-mod check` télécharge le SDK épinglé dans `.horizon/sdk/` (jamais versionné ni empaqueté),
-vérifie la compilation pour la machine et pour `wasm32`, puis liste ce que le mod utilise de l'API.
+This writes `target/horizon-mod/betterpingdisplay.hmod`. `cargo horizon-mod check` builds it for the host and for `wasm32` and reports what it uses of the API. `cargo test` runs the 33 unit tests; they need no game and no host.
 
-## Choix de portage
+The build is pinned to Horizon `7ec3f5b`. To follow a newer Nightly, update the SDK pin in `Cargo.toml` (`[package.metadata.horizon]`) and the `sha512` in `horizon-mod.toml` after the rebuild, then run `cargo horizon-mod check` again.
 
-Le relevé complet est dans [PARITY.md](PARITY.md). Ce qu'il faut retenir :
+### Project layout
 
-- **Le build épinglé n'a pas les crochets dédiés à la liste des joueurs.** Le Mixin de l'original remplace
-  l'icône de ping d'une ligne. L'API 0.2 du build `F1BB66F` (nightly du 2026-11-22) n'expose ni
-  `tab_list_latency_width` ni `tab_list_latency_draw` : ces deux crochets n'existent que dans un nightly
-  plus récent. Le port utilise donc les crochets disponibles : `client_tab_list` (nom, latence et largeur
-  du nom de chaque joueur) et `gui_layer_post` sur la couche `minecraft:tab_list` (dessin après la liste).
-- **Conséquence visible :** chaque nombre est dessiné dans la case de ping de sa propre ligne, à
-  l'intérieur de la ligne du joueur, aligné à droite à un pixel du bord droit. La case fait 13 px et son
-  icône reste dessinée sous le nombre : `renderPingBars` n'a donc aucun effet dans ce port. Un nombre plus
-  large que 13 px (`1234ms` fait environ 36 px) s'étend vers la gauche sur la fin du nom du joueur le plus
-  long, mais il ne sort jamais de sa ligne. Le réglage **Ping Text Size** réduit cette place prise.
-- **La géométrie est recopiée du jeu**, pas inventée : largeur d'une ligne = visage de 9 px + nom le
-  plus large + case de ping de 13 px, rangées de 9 px, 20 rangées par colonne, 5 px entre deux colonnes,
-  marge de 50 px, liste à 10 px du haut, une ligne d'en-tête comptée 9 + 1 px. Ces valeurs viennent du
-  code de rendu de la liste du build épinglé (`horizon-client-render/src/tab_list.rs`, `build_layout`).
-- **Chaque joueur a sa propre case de ping.** Au-delà de 20 joueurs, la liste passe en plusieurs
-  colonnes (la colonne vaut `index / lignes`, comme dans le jeu) et chaque colonne de joueurs a sa
-  colonne de pings. C'est la correction de la 0.1.2 : la 0.1.1 dessinait tous les nombres dans une
-  seule colonne hors du panneau, donc les joueurs au-delà de la vingtième ligne se superposaient.
-- **La colonne ne s'affiche que quand la liste est affichée.** Le crochet `gui_layer_post` tourne à chaque
-  image, donc le mod refait le test du jeu : touche de liste des joueurs (`key.playerlist`, avec
-  `key.keyboard.tab` en secours), état F1 (`hud_mode`), et règle du jeu qui cache la liste dans un monde
-  solo avec un seul joueur (`client_server().integrated_local`). Conséquence voulue : en solo avec un seul
-  joueur, tenir Tab n'affiche rien, comme dans le jeu.
-- **Le fichier de config est gardé tel quel** : les quatre clés de l'original et leurs commentaires, une
-  seule source pour elles. Les réglages de la page **Options > Mods** n'existent pas dans le fichier de
-  l'original : l'interrupteur, le choix de la touche et la taille du texte sont des ajouts du port. La
-  touche des contrôles écrit le même réglage, pas une seconde valeur.
-- **Le formatage du texte est réimplémenté** (`%d`, `%%`, drapeaux `-`/`0` et largeur) parce que Rust n'a
-  pas de `String.format` à format variable. L'arrondi des couleurs suit `Math.round` de Java, pas
-  `f32::round`, qui arrondit différemment sur les valeurs négatives.
-- **L'écran de configuration NeoForge/YACL n'est pas porté** : il dépend de NeoForge et de Yet Another
-  Config Lib, qui n'existent pas sur Horizon. Les traductions de l'original sont quand même livrées dans
-  `assets/betterpingdisplay/lang/en_us.json`.
-
-## Manifeste
-
-Le schéma de `F1BB66F` refuse tout champ inconnu (`deny_unknown_fields`) et ne connaît pas `ported_from`,
-qui existe dans un schéma plus récent : ce champ faisait refuser le `.hmod` par le jeu en 0.1.0. Le crédit de
-l'original passe par les champs que ce build accepte : `credits` (vladmarica / Quintinity), `homepage`
-(dépôt d'origine), `license` et `license_url` (MIT). Un test unitaire relit `horizon-mod.toml` et échoue sur
-tout champ que le schéma épinglé ne connaît pas, et sur toute version qui ne correspond pas à `Cargo.toml`.
-
-## Historique
-
-- `1.0.0` : première version stable, rebuild pour `7ec3f5b` (Nightly 2026-12-13). La page du mod ne
-  porte plus de ligne « Toggle key » : la touche se choisit dans **Options > Contrôles**. Le nombre est
-  posé sur des pixels d'écran entiers. Les 17 fichiers de langue portent les mêmes 19 clés que `en_us`.
-- `0.1.6` : line « Toggle key » retirée de la page du mod ; le nombre est posé sur des pixels d'écran
-  entiers.
-- `0.1.5` : le nombre de ping est décalé à gauche de l'icône de ping du jeu, qui garde les 11 derniers
-  pixels de la ligne : plus de chevauchement. Mêmes réglages, mêmes langues, rebuild pour `11cd443`.
-- `0.1.4` : les langues de la cible sont ajoutées (`assets/betterpingdisplay/lang/`, 17 fichiers) :
-  `en_gb`, `en_ud`, `de_de`, `es_es`, `es_mx`, `es_ar`, `fr_fr`, `it_it`, `ja_jp`, `ko_kr`, `pt_br`,
-  `ru_ru`, `tr_tr`, `uk_ua`, `zh_cn` et `zh_tw`, avec les mêmes clés que `en_us`. `en_ud` est
-  retourné avec la table de glyphes du jeu. Le HUD et le code ne changent pas.
-- `0.1.2` : nombres placés dans la case de ping de chaque ligne, une case par joueur ; plus de nombres
-  superposés sur un serveur très peuplé.
-- `0.1.1` : `ported_from` retiré du manifeste (le build épinglé refusait le `.hmod`), colonne cachée
-  quand la liste ne s'affiche pas.
-- `0.1.0` : premier portage.
-
-## Contenu du dépôt
-
-```
-Cargo.toml            crate Rust, SDK épinglé dans [package.metadata.horizon]
-Cargo.lock
-horizon-mod.toml      manifeste : id, version, côté, licence, ported_from
-src/lib.rs            les crochets
-src/logic.rs          couleurs, formatage, config et géométrie de la liste, avec les tests unitaires
-assets/betterpingdisplay/lang/en_us.json   traductions de l'original
-icon.png              logo de l'original, sur un carré transparent
-LICENSE               licence MIT de l'original, avec les deux auteurs
-PARITY.md             relevé de parité avec l'original
+```text
+src/lib.rs     the hooks: the player list, the binding and the settings
+src/logic.rs   pure rules: colours, the format string, the config and the list geometry
+assets/betterpingdisplay/lang/  the original's text and the settings labels (17 files)
+horizon-mod.toml  mod manifest and the package pin
+Cargo.toml        Rust crate and pinned SDK build
 ```
 
-## Crédits
+## Contributors
 
-- Mod d'origine : [Better Ping Display](https://github.com/vladmarica/better-ping-display) par vladmarica
-  (Quintinity), licence MIT, Copyright (c) 2018 Vlad Marica.
-- Portage Horizon : Xileon-exe, 2026.
+- **[Xileon-exe](https://github.com/Xileon-exe)**: the Horizon port, its settings, its text size and its documentation.
+- **[vladmarica](https://github.com/vladmarica)** (Quintinity): the original Better Ping Display.
+
+## Credits
+
+- **Original mod:** Better Ping Display by [vladmarica](https://github.com/vladmarica), [vladmarica/better-ping-display](https://github.com/vladmarica/better-ping-display), released under the **MIT License**, Copyright (c) 2018 Vlad Marica. The port keeps the original's licence text and copyright notice, ships the original's language files and icon under that licence, and credits the original in `NOTICE.md`.
+
+See [`NOTICE.md`](NOTICE.md) and [`PARITY.md`](PARITY.md) for the full attribution and the parity ledger.
+
+## Licence
+
+**MIT**. See [`LICENSE`](LICENSE).
+
+Not affiliated with or endorsed by Mojang Studios, Microsoft, vladmarica or the Horizon team.
