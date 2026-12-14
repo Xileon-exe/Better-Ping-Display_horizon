@@ -7,10 +7,10 @@ Le mod affiche le ping de chaque joueur en millisecondes dans la liste des joueu
 barres de connexion. Il fonctionne seul côté client : le serveur n'a pas besoin de l'avoir.
 
 - Identifiant du mod : `betterpingdisplay`
-- Version : `0.1.5` (version de test)
+- Version : `1.0.0`
 - Auteur du port : Xileon-exe — auteur d'origine : vladmarica (Quintinity)
 - Licence : MIT, celle de l'original (voir [LICENSE](LICENSE))
-- API mod : 0.2, build Horizon `11CD443`, toolchain Rust 1.99.1
+- API mod : 0.2, build Horizon `7ec3f5b` (Nightly 2026-12-13), toolchain Rust 1.99.1
 - Côté : `client` seulement
 
 ## Installation
@@ -113,11 +113,16 @@ tout champ que le schéma épinglé ne connaît pas, et sur toute version qui ne
 
 ## Historique
 
+- `1.0.0` : première version stable, rebuild pour `7ec3f5b` (Nightly 2026-12-13). La page du mod ne
+  porte plus de ligne « Toggle key » : la touche se choisit dans **Options > Contrôles**. Le nombre est
+  posé sur des pixels d'écran entiers. Les 17 fichiers de langue portent les mêmes 19 clés que `en_us`.
+- `0.1.6` : line « Toggle key » retirée de la page du mod ; le nombre est posé sur des pixels d'écran
+  entiers.
 - `0.1.5` : le nombre de ping est décalé à gauche de l'icône de ping du jeu, qui garde les 11 derniers
   pixels de la ligne : plus de chevauchement. Mêmes réglages, mêmes langues, rebuild pour `11cd443`.
 - `0.1.4` : les langues de la cible sont ajoutées (`assets/betterpingdisplay/lang/`, 17 fichiers) :
   `en_gb`, `en_ud`, `de_de`, `es_es`, `es_mx`, `es_ar`, `fr_fr`, `it_it`, `ja_jp`, `ko_kr`, `pt_br`,
-  `ru_ru`, `tr_tr`, `uk_ua`, `zh_cn` et `zh_tw`, avec les mêmes 9 clés que `en_us`. `en_ud` est
+  `ru_ru`, `tr_tr`, `uk_ua`, `zh_cn` et `zh_tw`, avec les mêmes clés que `en_us`. `en_ud` est
   retourné avec la table de glyphes du jeu. Le HUD et le code ne changent pas.
 - `0.1.2` : nombres placés dans la case de ping de chaque ligne, une case par joueur ; plus de nombres
   superposés sur un serveur très peuplé.
