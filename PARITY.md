@@ -71,8 +71,9 @@ après la couche de la liste.
 | Défauts `#A0A0A0` / `%dms` / `false` / `true` | porté | Identiques. |
 | Relecture à chaud quand le fichier change | porté | `config_reloading`, comme `ModConfigEvent.Reloading`. |
 | `renderPingBars` (dessiner aussi les barres) | bloqué | Les barres du jeu sont toujours dessinées ici : l'option est lue et conservée, mais elle n'a aucun effet visible. Cause exacte : `Flow::Cancel` n'existe que sur `tab_list_latency_draw`, absent de ce build. |
-| Écran de configuration NeoForge (`ConfigurationScreen`) et YACL (`YaclConfigScreenFactory`) | bloqué | Dépendent de NeoForge et de Yet Another Config Lib ; Horizon n'expose ni l'un ni l'autre. Le fichier reste modifiable à la main. |
-| Traductions de l'écran de config (9 clés `betterpingdisplay.configuration.*`) | hors portée | Aucun écran ne les lit ici ; les textes de l'original sont quand même livrés tels quels dans `assets/betterpingdisplay/lang/en_us.json`. |
+| Écran de configuration NeoForge (`ConfigurationScreen`) et YACL (`YaclConfigScreenFactory`) | bloqué | Dépendent de NeoForge et de Yet Another Config Lib ; Horizon n'expose ni l'un ni l'autre. Le fichier reste modifiable à la main ; la page Options > Mods ne porte que l'interrupteur du mod. |
+| Interrupteur du mod (absent de l'original) | ajout du port | `SettingSpec::toggle("enabled")`, actif par défaut, sur la page Options > Mods. Éteint, `gui_layer_post` ne dessine rien. Une touche des Options > Contrôles (`KeyRegistration::new("toggle", "key.keyboard.unknown")`, donc sans touche par défaut) bascule le même réglage par `consume_click` et `set_setting`. |
+| Traductions de l'écran de config (`betterpingdisplay.configuration.*`) | porté | Douze clés : les neuf de l'original, plus le libellé et l'explication de l'interrupteur et le libellé de la touche (`betterpingdisplay.key.toggle`). Dans les dix-sept langues livrées. |
 
 ## Divers
 

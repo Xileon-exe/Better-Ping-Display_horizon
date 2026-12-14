@@ -34,6 +34,15 @@ Il est écrit avec ses valeurs par défaut au premier lancement, et relu quand i
 Couleurs automatiques, celles de l'original : `#00E676` à 0 ms, `#D6CD30` à 150 ms, `#E53935` à 300 ms et
 au-delà, `#535353` quand la latence est inconnue (valeur négative).
 
+L'interrupteur du mod est un réglage d'Horizon, sur la page du mod dans **Options > Mods** :
+**Enable Better Ping Display**, actif par défaut. Éteint, le mod ne dessine plus aucun nombre ; la liste
+garde les barres du jeu.
+
+Une touche des **Options > Contrôles** bascule le même réglage en jeu, sous le nom « Toggle ping numbers ».
+Elle n'a **aucune touche par défaut** : tant que le joueur n'en choisit pas une, l'appui ne fait rien.
+La touche et l'interrupteur lisent et écrivent le même réglage, donc l'écran, la touche et la session
+suivante ne peuvent pas se contredire.
+
 ## Compiler
 
 ```sh
@@ -74,8 +83,10 @@ Le relevé complet est dans [PARITY.md](PARITY.md). Ce qu'il faut retenir :
   `key.keyboard.tab` en secours), état F1 (`hud_mode`), et règle du jeu qui cache la liste dans un monde
   solo avec un seul joueur (`client_server().integrated_local`). Conséquence voulue : en solo avec un seul
   joueur, tenir Tab n'affiche rien, comme dans le jeu.
-- **Le fichier de config est gardé tel quel** (quatre clés, mêmes commentaires) plutôt que d'ajouter des
-  réglages dans Options > Mods : l'original se règle par fichier, le port garde une seule source de vérité.
+- **Le fichier de config est gardé tel quel** : les quatre clés de l'original et leurs commentaires, une
+  seule source pour elles. Le seul réglage de la page **Options > Mods** est l'interrupteur du mod, qui
+  n'existe pas dans le fichier de l'original : c'est un choix propre au port. La touche des contrôles
+  écrit ce réglage, pas une seconde valeur.
 - **Le formatage du texte est réimplémenté** (`%d`, `%%`, drapeaux `-`/`0` et largeur) parce que Rust n'a
   pas de `String.format` à format variable. L'arrondi des couleurs suit `Math.round` de Java, pas
   `f32::round`, qui arrondit différemment sur les valeurs négatives.
