@@ -10,5 +10,15 @@
   "betterpingdisplay.configuration.textColor.tooltip": "Ping テキストの色です。「autoColorPingText」がオフのときだけ機能します。",
   "betterpingdisplay.configuration.textFormatString": "Ping テキストの書式",
   "betterpingdisplay.configuration.textFormatString.tooltip": "Ping テキストの書式文字列です。実際の Ping 値に置き換わる \"%d\" を含める必要があります。",
+  "betterpingdisplay.configuration.toggle_key": "切り替えキー",
+  "betterpingdisplay.configuration.toggle_key.tooltip": "ping の数値をオン・オフするキーです。ここでキーを選ぶか、最初の項目のままにして「オプション > 操作」でキーを割り当ててください。",
+  "betterpingdisplay.configuration.toggle_key.controls": "「オプション > 操作」のキー",
+  "betterpingdisplay.configuration.ping_text_size": "ping の文字サイズ",
+  "betterpingdisplay.configuration.ping_text_size.tooltip": "ping の数値のサイズです。小さい文字ほど長い名前のスペースを残します。",
+  "betterpingdisplay.configuration.ping_text_size.smaller": "最小",
+  "betterpingdisplay.configuration.ping_text_size.small": "小",
+  "betterpingdisplay.configuration.ping_text_size.normal": "標準",
+  "betterpingdisplay.configuration.ping_text_size.large": "大",
+  "betterpingdisplay.configuration.ping_text_size.larger": "最大",
   "betterpingdisplay.key.toggle": "ping の数値を切り替え"
 }

@@ -10,5 +10,15 @@
   "betterpingdisplay.configuration.textColor.tooltip": "Die Farbe des Ping-Texts. Wirkt nur, wenn \"autoColorPingText\" aus ist.",
   "betterpingdisplay.configuration.textFormatString": "Format des Ping-Texts",
   "betterpingdisplay.configuration.textFormatString.tooltip": "Das Format des Ping-Texts. Muss ein \"%d\" enthalten, das durch den aktuellen Ping-Wert ersetzt wird.",
+  "betterpingdisplay.configuration.toggle_key": "Umschalttaste",
+  "betterpingdisplay.configuration.toggle_key.tooltip": "Die Taste, die die Ping-Zahlen ein- und ausschaltet. Wähle hier eine Taste, oder lass die erste Option und belege die Taste unter Optionen > Steuerung.",
+  "betterpingdisplay.configuration.toggle_key.controls": "Taste aus Optionen > Steuerung",
+  "betterpingdisplay.configuration.ping_text_size": "Ping-Textgröße",
+  "betterpingdisplay.configuration.ping_text_size.tooltip": "Die Größe der Ping-Zahl. Kleinerer Text lässt langen Namen mehr Platz.",
+  "betterpingdisplay.configuration.ping_text_size.smaller": "Sehr klein",
+  "betterpingdisplay.configuration.ping_text_size.small": "Klein",
+  "betterpingdisplay.configuration.ping_text_size.normal": "Normal",
+  "betterpingdisplay.configuration.ping_text_size.large": "Groß",
+  "betterpingdisplay.configuration.ping_text_size.larger": "Sehr groß",
   "betterpingdisplay.key.toggle": "Ping-Zahlen umschalten"
 }

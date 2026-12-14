@@ -8,10 +8,12 @@ mod logic;
 
 use std::sync::{Mutex, PoisonError};
 
+use mod_api::client::hud_layout::PoseOp;
 use mod_api::{
     ClientHost, ClientTickPostEvent, Config, ConfigFile, ConfigKind, ConfigLoadingEvent,
-    ConfigReloadingEvent, GuiLayerPostEvent, Hooks, HostSide, HudMode, KeyConflictContext,
-    KeyRegistration, RegisterConfigsEvent, Registrar, RegistrationContext, SettingSpec,
+    ConfigReloadingEvent, DrawContext, GuiDraw, GuiLayerPostEvent, Hooks, HostSide, HudMode,
+    KeyConflictContext, KeyRegistration, RegisterConfigsEvent, Registrar, RegistrationContext,
+    SettingSpec, Text,
 };
 
 pub use logic::Settings;
@@ -34,6 +36,49 @@ pub const ENABLED_SETTING: &str = "enabled";
 pub const TOGGLE_KEY: &str = "toggle";
 /// The key that means "unbound" (`InputConstants.UNKNOWN`).
 pub const UNBOUND_KEY: &str = "key.keyboard.unknown";
+/// The setting that picks the key that flips the master switch. Its first
+/// option means the Controls binding above; the others are keys this mod reads
+/// itself, so the Mods page can show and change the key without leaving it.
+pub const TOGGLE_KEY_SETTING: &str = "toggle_key";
+/// The setting that scales the ping text.
+pub const TEXT_SIZE_SETTING: &str = "ping_text_size";
+
+/// `toggle_key`'s options: the Controls binding, then a key this mod polls.
+/// The key names are the game's own, so the row shows each key's translated
+/// name with no string of this mod's.
+pub const TOGGLE_KEY_OPTIONS: &[&str] = &[
+    "betterpingdisplay.configuration.toggle_key.controls",
+    "key.keyboard.f6",
+    "key.keyboard.f7",
+    "key.keyboard.f8",
+    "key.keyboard.f9",
+    "key.keyboard.f10",
+    "key.keyboard.f11",
+    "key.keyboard.f12",
+    "key.keyboard.g",
+    "key.keyboard.h",
+    "key.keyboard.j",
+    "key.keyboard.k",
+    "key.keyboard.l",
+    "key.keyboard.n",
+    "key.keyboard.m",
+    UNBOUND_KEY,
+];
+/// `ping_text_size`'s options, the same order as `logic::TEXT_SCALES`.
+pub const TEXT_SIZE_OPTIONS: &[&str] = &[
+    "betterpingdisplay.configuration.ping_text_size.smaller",
+    "betterpingdisplay.configuration.ping_text_size.small",
+    "betterpingdisplay.configuration.ping_text_size.normal",
+    "betterpingdisplay.configuration.ping_text_size.large",
+    "betterpingdisplay.configuration.ping_text_size.larger",
+];
+/// The option `ping_text_size` starts on: 100%, the size the mod drew before.
+pub const DEFAULT_TEXT_SIZE: usize = 2;
+
+/// The toggle key's last state, so a polled key flips the switch once a press
+/// and not once a tick. Holds the option it was read for and whether it was
+/// down, so changing the option starts clean.
+static TOGGLE_HELD: Mutex<Option<(usize, bool)>> = Mutex::new(None);
 
 /// The mod's one state: the four options the config file holds.
 #[derive(Default)]
@@ -71,6 +116,29 @@ impl Hooks for BetterPingDisplay {
             )
             .tooltip("betterpingdisplay.configuration.enabled.tooltip"),
         );
+        // The key that flips the switch, chosen here and shown here: this build
+        // has no key-capture widget, and a mod cannot write a Controls binding,
+        // so the row is a choice of keys the mod reads itself.
+        let _ = r.register_setting(
+            SettingSpec::choice(
+                TOGGLE_KEY_SETTING,
+                "betterpingdisplay.configuration.toggle_key",
+                TOGGLE_KEY_OPTIONS.iter().copied(),
+                0,
+            )
+            .tooltip("betterpingdisplay.configuration.toggle_key.tooltip"),
+        );
+        // The ping text's size: the game's font has one size, so the number is
+        // drawn under a GUI scale of its own.
+        let _ = r.register_setting(
+            SettingSpec::choice(
+                TEXT_SIZE_SETTING,
+                "betterpingdisplay.configuration.ping_text_size",
+                TEXT_SIZE_OPTIONS.iter().copied(),
+                DEFAULT_TEXT_SIZE,
+            )
+            .tooltip("betterpingdisplay.configuration.ping_text_size.tooltip"),
+        );
         r.register_key_mapping(
             KeyRegistration::new(TOGGLE_KEY, UNBOUND_KEY)
                 .label("betterpingdisplay.key.toggle")
@@ -82,7 +150,7 @@ impl Hooks for BetterPingDisplay {
     /// master switch. The key is consumed one press at a time, as any other
     /// Controls binding.
     fn client_tick_post(&self, host: &mut dyn ClientHost, _: &mut ClientTickPostEvent) {
-        if !host.consume_click(MOD_ID, TOGGLE_KEY) {
+        if !toggle_pressed(host) {
             return;
         }
         let enabled = host.setting_bool(ENABLED_SETTING).unwrap_or(true);
@@ -153,6 +221,8 @@ impl Hooks for BetterPingDisplay {
         let settings = self.settings();
         let screen_width = event.draw.size()[0] as i32;
 
+        let scale = logic::text_scale(host.setting_choice(TEXT_SIZE_SETTING).unwrap_or(DEFAULT_TEXT_SIZE as u32));
+
         let mut name_widths = Vec::with_capacity(tab.entries.len());
         let mut labels = Vec::with_capacity(tab.entries.len());
         for entry in &tab.entries {
@@ -174,14 +244,63 @@ impl Hooks for BetterPingDisplay {
             let Some(row) = rows.get(index) else {
                 continue;
             };
-            let width = event.draw.text_width(label).ceil() as i32;
             let color = settings.text_color_for(tab.entries[index].latency);
-            event.draw.text(
-                label,
-                [logic::ping_text_x(row, width) as f32, row.top as f32],
-                color,
-                true,
-            );
+            draw_ping(&mut *event.draw, label, row, scale, color);
         }
     }
+}
+
+/// Whether the toggle key fired this tick: the Controls binding when the
+/// setting's first option is picked, else the key the setting names, once per
+/// press.
+fn toggle_pressed(host: &mut dyn ClientHost) -> bool {
+    let choice = host.setting_choice(TOGGLE_KEY_SETTING).unwrap_or(0) as usize;
+    let Some(key) = TOGGLE_KEY_OPTIONS.get(choice) else {
+        return host.consume_click(MOD_ID, TOGGLE_KEY);
+    };
+    if choice == 0 {
+        return host.consume_click(MOD_ID, TOGGLE_KEY);
+    }
+    let down = host.is_key_down(key);
+    let mut held = TOGGLE_HELD.lock().unwrap_or_else(PoisonError::into_inner);
+    let was_down = matches!(*held, Some((index, down)) if index == choice && down);
+    *held = Some((choice, down));
+    down && !was_down
+}
+
+/// One ping number, right-aligned in its row, at `scale` times the font's own
+/// size.
+///
+/// This build's `DrawContext::text` has one size, so a size other than 100% is
+/// drawn through `gui_paint` under a GUI pose that scales the glyphs.
+fn draw_ping(
+    draw: &mut dyn DrawContext,
+    label: &str,
+    row: &logic::PingRow,
+    scale: f32,
+    color: u32,
+) {
+    let width = (draw.text_width(label) * scale).ceil() as i32;
+    let x = logic::ping_text_x(row, width);
+    let top = logic::text_top(row.top, scale);
+    if (scale - 1.0).abs() < f32::EPSILON {
+        draw.text(label, [x as f32, top], color, true);
+        return;
+    }
+    // The pose moves the glyphs to the row, then scales them about their own
+    // top-left corner, so the text keeps the place the layout gave it.
+    let _ = draw.gui_paint(&[
+        GuiDraw::Push(vec![
+            PoseOp::Translate(x as f32, top),
+            PoseOp::Scale(scale, scale),
+        ]),
+        GuiDraw::Text {
+            text: Text::literal(label),
+            x: 0,
+            y: 0,
+            color,
+            shadow: true,
+        },
+        GuiDraw::Pop,
+    ]);
 }

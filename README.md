@@ -43,6 +43,16 @@ Elle n'a **aucune touche par défaut** : tant que le joueur n'en choisit pas une
 La touche et l'interrupteur lisent et écrivent le même réglage, donc l'écran, la touche et la session
 suivante ne peuvent pas se contredire.
 
+La page porte aussi **Toggle Key**, un choix qui montre la touche active et permet d'en choisir une autre
+directement : F6 à F12, G, H, J, K, L, N, M, ou aucune. La première option, « Options > Contrôles key »,
+garde la liaison des Contrôles ci-dessus ; les autres sont lues par le mod lui-même, une bascule par appui.
+Ce build n'a **ni widget de capture de touche ni appel qui écrive une liaison** : un choix de touches est la
+forme la plus proche d'un bouton « assigner » sur cette page.
+
+**Ping Text Size** règle la taille du nombre : 50 %, 75 %, 100 % (le défaut), 125 % ou 150 %. La police du
+jeu n'a qu'une taille, donc toute taille autre que 100 % est dessinée par `gui_paint` sous une pose GUI qui
+met les glyphes à l'échelle. Un texte plus petit laisse plus de place aux pseudos longs.
+
 ## Compiler
 
 ```sh
@@ -69,7 +79,7 @@ Le relevé complet est dans [PARITY.md](PARITY.md). Ce qu'il faut retenir :
   l'intérieur de la ligne du joueur, aligné à droite à un pixel du bord droit. La case fait 13 px et son
   icône reste dessinée sous le nombre : `renderPingBars` n'a donc aucun effet dans ce port. Un nombre plus
   large que 13 px (`1234ms` fait environ 36 px) s'étend vers la gauche sur la fin du nom du joueur le plus
-  long, mais il ne sort jamais de sa ligne.
+  long, mais il ne sort jamais de sa ligne. Le réglage **Ping Text Size** réduit cette place prise.
 - **La géométrie est recopiée du jeu**, pas inventée : largeur d'une ligne = visage de 9 px + nom le
   plus large + case de ping de 13 px, rangées de 9 px, 20 rangées par colonne, 5 px entre deux colonnes,
   marge de 50 px, liste à 10 px du haut, une ligne d'en-tête comptée 9 + 1 px. Ces valeurs viennent du
@@ -84,9 +94,9 @@ Le relevé complet est dans [PARITY.md](PARITY.md). Ce qu'il faut retenir :
   solo avec un seul joueur (`client_server().integrated_local`). Conséquence voulue : en solo avec un seul
   joueur, tenir Tab n'affiche rien, comme dans le jeu.
 - **Le fichier de config est gardé tel quel** : les quatre clés de l'original et leurs commentaires, une
-  seule source pour elles. Le seul réglage de la page **Options > Mods** est l'interrupteur du mod, qui
-  n'existe pas dans le fichier de l'original : c'est un choix propre au port. La touche des contrôles
-  écrit ce réglage, pas une seconde valeur.
+  seule source pour elles. Les réglages de la page **Options > Mods** n'existent pas dans le fichier de
+  l'original : l'interrupteur, le choix de la touche et la taille du texte sont des ajouts du port. La
+  touche des contrôles écrit le même réglage, pas une seconde valeur.
 - **Le formatage du texte est réimplémenté** (`%d`, `%%`, drapeaux `-`/`0` et largeur) parce que Rust n'a
   pas de `String.format` à format variable. L'arrondi des couleurs suit `Math.round` de Java, pas
   `f32::round`, qui arrondit différemment sur les valeurs négatives.

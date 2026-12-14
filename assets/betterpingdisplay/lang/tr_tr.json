@@ -10,5 +10,15 @@
   "betterpingdisplay.configuration.textColor.tooltip": "Ping metninin rengi. Yalnızca \"autoColorPingText\" kapalıyken çalışır.",
   "betterpingdisplay.configuration.textFormatString": "Ping metni biçimi",
   "betterpingdisplay.configuration.textFormatString.tooltip": "Ping metninin biçim dizesi. Gerçek ping değeriyle değişen \"%d\" içermelidir.",
+  "betterpingdisplay.configuration.toggle_key": "Değiştirme tuşu",
+  "betterpingdisplay.configuration.toggle_key.tooltip": "Ping sayılarını açıp kapatan tuş. Buradan bir tuş seçin veya ilk seçeneği bırakıp tuşu Seçenekler > Kontroller'de atayın.",
+  "betterpingdisplay.configuration.toggle_key.controls": "Seçenekler > Kontroller tuşu",
+  "betterpingdisplay.configuration.ping_text_size": "Ping yazı boyutu",
+  "betterpingdisplay.configuration.ping_text_size.tooltip": "Ping sayısının boyutu. Daha küçük yazı uzun adlara daha çok yer bırakır.",
+  "betterpingdisplay.configuration.ping_text_size.smaller": "En küçük",
+  "betterpingdisplay.configuration.ping_text_size.small": "Küçük",
+  "betterpingdisplay.configuration.ping_text_size.normal": "Normal",
+  "betterpingdisplay.configuration.ping_text_size.large": "Büyük",
+  "betterpingdisplay.configuration.ping_text_size.larger": "En büyük",
   "betterpingdisplay.key.toggle": "Ping sayılarını aç veya kapat"
 }

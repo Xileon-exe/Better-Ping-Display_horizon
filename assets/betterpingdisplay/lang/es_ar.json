@@ -10,5 +10,15 @@
   "betterpingdisplay.configuration.textColor.tooltip": "El color del texto del ping. Solo funciona cuando \"autoColorPingText\" está apagado.",
   "betterpingdisplay.configuration.textFormatString": "Formato del texto del ping",
   "betterpingdisplay.configuration.textFormatString.tooltip": "La cadena de formato del texto del ping. Tiene que incluir un \"%d\", que se reemplaza por el valor real del ping.",
+  "betterpingdisplay.configuration.toggle_key": "Tecla de alternar",
+  "betterpingdisplay.configuration.toggle_key.tooltip": "La tecla que activa o desactiva los números de ping. Elige una tecla aquí, o deja la primera opción y asigna la tecla en Opciones > Controles.",
+  "betterpingdisplay.configuration.toggle_key.controls": "Tecla de Opciones > Controles",
+  "betterpingdisplay.configuration.ping_text_size": "Tamaño del texto del ping",
+  "betterpingdisplay.configuration.ping_text_size.tooltip": "El tamaño del número de ping. Un texto más pequeño deja más espacio a los nombres largos.",
+  "betterpingdisplay.configuration.ping_text_size.smaller": "El más pequeño",
+  "betterpingdisplay.configuration.ping_text_size.small": "Pequeño",
+  "betterpingdisplay.configuration.ping_text_size.normal": "Normal",
+  "betterpingdisplay.configuration.ping_text_size.large": "Grande",
+  "betterpingdisplay.configuration.ping_text_size.larger": "El más grande",
   "betterpingdisplay.key.toggle": "Alternar los números de ping"
 }

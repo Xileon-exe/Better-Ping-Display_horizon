@@ -36,6 +36,22 @@ pub const VANILLA_LATENCY_WIDTH: i32 = 13;
 /// moves this far left when the vanilla bars are drawn too.
 pub const PING_TEXT_RENDER_OFFSET: i32 = -13;
 
+/// The ping text's sizes, in the order `ping_text_size` lists its options:
+/// 50%, 75%, 100%, 125% and 150% of the font's own size.
+pub const TEXT_SCALES: [f32; 5] = [0.5, 0.75, 1.0, 1.25, 1.5];
+
+/// The ping text's scale for a `ping_text_size` choice: an index outside the
+/// options, or a kept value the game reads as one, keeps 100%.
+pub fn text_scale(choice: u32) -> f32 {
+    TEXT_SCALES.get(choice as usize).copied().unwrap_or(1.0)
+}
+
+/// The top of `text`'s glyphs in a row whose band starts at `top`, so a
+/// smaller text stays centred on its row and a larger one grows both ways.
+pub fn text_top(top: i32, scale: f32) -> f32 {
+    top as f32 + (ROW_HEIGHT as f32 - ROW_HEIGHT as f32 * scale) * 0.5
+}
+
 /// The pinned game's `MAX_ROWS_PER_COL`.
 pub const MAX_ROWS_PER_COL: i32 = 20;
 /// The pinned game's row height: `row * 9`.
@@ -728,6 +744,35 @@ mod tests {
     fn no_players_and_no_room_have_no_column() {
         assert!(ping_rows(&[], 800, 0).is_none());
         assert!(ping_rows(&[40], 60, 0).is_none());
+    }
+
+    #[test]
+    fn every_size_option_has_its_scale_and_a_bad_one_keeps_100_percent() {
+        assert_eq!(text_scale(0), 0.5);
+        assert_eq!(text_scale(1), 0.75);
+        assert_eq!(text_scale(2), 1.0);
+        assert_eq!(text_scale(3), 1.25);
+        assert_eq!(text_scale(4), 1.5);
+        assert_eq!(text_scale(5), 1.0);
+        assert_eq!(text_scale(u32::MAX), 1.0);
+    }
+
+    #[test]
+    fn a_smaller_text_stays_centred_on_its_row() {
+        assert_eq!(text_top(10, 1.0), 10.0);
+        assert_eq!(text_top(10, 0.5), 12.25);
+        assert_eq!(text_top(10, 1.5), 7.75);
+    }
+
+    #[test]
+    fn a_smaller_text_starts_further_right_and_frees_the_name() {
+        let row = &rows_for(&[40], 800, 0)[0];
+        // Half the width starts 18 px right of the full text, so it leaves that
+        // much more room to a long name beside it.
+        let full = ping_text_x(row, 36);
+        let half = ping_text_x(row, 18);
+        assert_eq!(half - full, 18);
+        assert!(half >= row.content_left);
     }
 
     #[test]

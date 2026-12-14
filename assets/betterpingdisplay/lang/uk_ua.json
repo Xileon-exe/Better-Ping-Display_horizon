@@ -10,5 +10,15 @@
   "betterpingdisplay.configuration.textColor.tooltip": "Колір тексту пінгу. Працює, лише якщо «autoColorPingText» вимкнено.",
   "betterpingdisplay.configuration.textFormatString": "Формат тексту пінгу",
   "betterpingdisplay.configuration.textFormatString.tooltip": "Рядок формату тексту пінгу. Має містити «%d», який замінюється значенням пінгу.",
+  "betterpingdisplay.configuration.toggle_key": "Клавіша перемикання",
+  "betterpingdisplay.configuration.toggle_key.tooltip": "Клавіша, що вмикає та вимикає числа пінгу. Виберіть клавішу тут або залиште перший варіант і призначте клавішу в «Налаштування > Керування».",
+  "betterpingdisplay.configuration.toggle_key.controls": "Клавіша з «Налаштування > Керування»",
+  "betterpingdisplay.configuration.ping_text_size": "Розмір тексту пінгу",
+  "betterpingdisplay.configuration.ping_text_size.tooltip": "Розмір числа пінгу. Менший текст залишає більше місця довгим іменам.",
+  "betterpingdisplay.configuration.ping_text_size.smaller": "Найменший",
+  "betterpingdisplay.configuration.ping_text_size.small": "Малий",
+  "betterpingdisplay.configuration.ping_text_size.normal": "Звичайний",
+  "betterpingdisplay.configuration.ping_text_size.large": "Великий",
+  "betterpingdisplay.configuration.ping_text_size.larger": "Найбільший",
   "betterpingdisplay.key.toggle": "Перемкнути числа пінгу"
 }

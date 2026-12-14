@@ -10,5 +10,15 @@
   "betterpingdisplay.configuration.textColor.tooltip": "延迟文本的颜色。仅在关闭「autoColorPingText」时有效。",
   "betterpingdisplay.configuration.textFormatString": "延迟文本格式",
   "betterpingdisplay.configuration.textFormatString.tooltip": "延迟文本的格式字符串。必须包含「%d」，它会被真实的延迟值替换。",
+  "betterpingdisplay.configuration.toggle_key": "切换按键",
+  "betterpingdisplay.configuration.toggle_key.tooltip": "打开或关闭 ping 数字的按键。在此选择按键，或保留第一项并在“选项 > 控制”中绑定按键。",
+  "betterpingdisplay.configuration.toggle_key.controls": "“选项 > 控制”中的按键",
+  "betterpingdisplay.configuration.ping_text_size": "ping 文字大小",
+  "betterpingdisplay.configuration.ping_text_size.tooltip": "ping 数字的大小。文字越小，长名字留出的空间越多。",
+  "betterpingdisplay.configuration.ping_text_size.smaller": "最小",
+  "betterpingdisplay.configuration.ping_text_size.small": "小",
+  "betterpingdisplay.configuration.ping_text_size.normal": "正常",
+  "betterpingdisplay.configuration.ping_text_size.large": "大",
+  "betterpingdisplay.configuration.ping_text_size.larger": "最大",
   "betterpingdisplay.key.toggle": "切换 ping 数字"
 }

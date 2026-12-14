@@ -10,5 +10,15 @@
   "betterpingdisplay.configuration.textColor.tooltip": "La couleur du texte du ping. Ne fonctionne que si « autoColorPingText » est désactivé.",
   "betterpingdisplay.configuration.textFormatString": "Format du texte du ping",
   "betterpingdisplay.configuration.textFormatString.tooltip": "Le format du texte du ping. Doit contenir un « %d », remplacé par la valeur réelle du ping.",
+  "betterpingdisplay.configuration.toggle_key": "Touche de bascule",
+  "betterpingdisplay.configuration.toggle_key.tooltip": "La touche qui active ou désactive les nombres de ping. Choisissez une touche ici, ou gardez la première option et assignez la touche dans Options > Contrôles.",
+  "betterpingdisplay.configuration.toggle_key.controls": "Touche de Options > Contrôles",
+  "betterpingdisplay.configuration.ping_text_size": "Taille du texte du ping",
+  "betterpingdisplay.configuration.ping_text_size.tooltip": "La taille du nombre de ping. Un texte plus petit laisse plus de place aux pseudos longs.",
+  "betterpingdisplay.configuration.ping_text_size.smaller": "La plus petite",
+  "betterpingdisplay.configuration.ping_text_size.small": "Petite",
+  "betterpingdisplay.configuration.ping_text_size.normal": "Normale",
+  "betterpingdisplay.configuration.ping_text_size.large": "Grande",
+  "betterpingdisplay.configuration.ping_text_size.larger": "La plus grande",
   "betterpingdisplay.key.toggle": "Basculer les nombres de ping"
 }

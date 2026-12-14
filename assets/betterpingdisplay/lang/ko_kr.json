@@ -10,5 +10,15 @@
   "betterpingdisplay.configuration.textColor.tooltip": "핑 텍스트의 색입니다. \"autoColorPingText\"가 꺼져 있을 때만 동작합니다.",
   "betterpingdisplay.configuration.textFormatString": "핑 텍스트 형식",
   "betterpingdisplay.configuration.textFormatString.tooltip": "핑 텍스트의 형식 문자열입니다. 실제 핑 값으로 바뀌는 \"%d\"를 반드시 포함해야 합니다.",
+  "betterpingdisplay.configuration.toggle_key": "전환 키",
+  "betterpingdisplay.configuration.toggle_key.tooltip": "핑 숫자를 켜고 끄는 키입니다. 여기서 키를 고르거나, 첫 번째 항목을 그대로 두고 '설정 > 조작'에서 키를 지정하세요.",
+  "betterpingdisplay.configuration.toggle_key.controls": "'설정 > 조작' 키",
+  "betterpingdisplay.configuration.ping_text_size": "핑 글자 크기",
+  "betterpingdisplay.configuration.ping_text_size.tooltip": "핑 숫자의 크기입니다. 글자가 작을수록 긴 이름에 공간이 더 남습니다.",
+  "betterpingdisplay.configuration.ping_text_size.smaller": "가장 작게",
+  "betterpingdisplay.configuration.ping_text_size.small": "작게",
+  "betterpingdisplay.configuration.ping_text_size.normal": "보통",
+  "betterpingdisplay.configuration.ping_text_size.large": "크게",
+  "betterpingdisplay.configuration.ping_text_size.larger": "가장 크게",
   "betterpingdisplay.key.toggle": "핑 숫자 전환"
 }
