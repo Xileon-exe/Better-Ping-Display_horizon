@@ -43,15 +43,14 @@ Elle n'a **aucune touche par défaut** : tant que le joueur n'en choisit pas une
 La touche et l'interrupteur lisent et écrivent le même réglage, donc l'écran, la touche et la session
 suivante ne peuvent pas se contredire.
 
-La page porte aussi **Toggle Key**, un choix qui montre la touche active et permet d'en choisir une autre
-directement : F6 à F12, G, H, J, K, L, N, M, ou aucune. La première option, « Options > Contrôles key »,
-garde la liaison des Contrôles ci-dessus ; les autres sont lues par le mod lui-même, une bascule par appui.
-Ce build n'a **ni widget de capture de touche ni appel qui écrive une liaison** : un choix de touches est la
-forme la plus proche d'un bouton « assigner » sur cette page.
+La page ne porte **aucune ligne de touche** : la touche se choisit uniquement dans **Options > Contrôles**,
+comme n'importe quelle autre liaison.
 
 **Ping Text Size** règle la taille du nombre : 50 %, 75 %, 100 % (le défaut), 125 % ou 150 %. La police du
 jeu n'a qu'une taille, donc toute taille autre que 100 % est dessinée par `gui_paint` sous une pose GUI qui
-met les glyphes à l'échelle. Un texte plus petit laisse plus de place aux pseudos longs.
+met les glyphes à l'échelle. Le nombre est posé sur des pixels d'écran entiers (`gui_scale`), pour ne jamais
+dessiner les glyphes à une position fractionnaire, ce qui rendait le texte flou. Un texte plus petit laisse
+plus de place aux pseudos longs.
 
 ## Compiler
 

@@ -52,6 +52,16 @@ pub fn text_top(top: i32, scale: f32) -> f32 {
     top as f32 + (ROW_HEIGHT as f32 - ROW_HEIGHT as f32 * scale) * 0.5
 }
 
+/// `value` moved to the nearest whole device pixel: the window draws the GUI
+/// scaled by `gui_scale`, so a glyph edge at `value` GUI pixels lands on
+/// `value * gui_scale`. Text drawn between two device pixels is filtered, which
+/// is what made the enlarged ping look soft; this keeps every origin on the
+/// grid the window samples.
+pub fn snap_to_device(value: f32, gui_scale: u32) -> f32 {
+    let scale = gui_scale.max(1) as f32;
+    (value * scale).round() / scale
+}
+
 /// The pinned game's `MAX_ROWS_PER_COL`.
 pub const MAX_ROWS_PER_COL: i32 = 20;
 /// The pinned game's row height: `row * 9`.
@@ -653,6 +663,21 @@ mod tests {
     fn a_hash_inside_a_format_string_survives() {
         let text = "textFormatString = \"%d#ms\"\n";
         assert_eq!(parse_settings(text).text_format, "%d#ms");
+    }
+
+    #[test]
+    fn text_origins_land_on_whole_device_pixels() {
+        // At GUI scale 2 a device pixel is half a GUI pixel.
+        assert_eq!(snap_to_device(12.25, 2), 12.5);
+        assert_eq!(snap_to_device(12.1, 2), 12.0);
+        // A whole pixel stays where it is at every scale.
+        assert_eq!(snap_to_device(7.0, 3), 7.0);
+        // 150% of a 9 px row starts 2.25 px above it, at 7.75: the nearer half pixel at scale 2
+        // is 8.0, and the nearer whole pixel at scale 1 is also 8.0.
+        assert_eq!(snap_to_device(text_top(10, 1.5), 2), 8.0);
+        assert_eq!(snap_to_device(text_top(10, 1.5), 1), 8.0);
+        // No scale known still leaves whole GUI pixels.
+        assert_eq!(snap_to_device(3.4, 0), 3.0);
     }
 
     fn rows_for(name_widths: &[i32], screen_width: i32, header_lines: i32) -> Vec<PingRow> {
