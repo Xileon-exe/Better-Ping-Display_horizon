@@ -7,7 +7,7 @@
 [![Horizon](https://img.shields.io/badge/Horizon-26.4.1-2cc4d6?style=flat-square)](https://github.com/horizon-rust/horizon)
 [![Minecraft](https://img.shields.io/badge/Minecraft-Java%2026.4.1-62b47a?style=flat-square)](https://www.minecraft.net)
 [![Nightly](https://img.shields.io/badge/nightly-2026--12--27%20050b304-8957e5?style=flat-square)](#install)
-[![Version](https://img.shields.io/badge/version-1.0.2-2cc4d6?style=flat-square)](https://github.com/Xileon-exe/Better-Ping-Display_horizon/releases)
+[![Version](https://img.shields.io/badge/version-1.0.3-2cc4d6?style=flat-square)](https://github.com/Xileon-exe/Better-Ping-Display_horizon/releases)
 [![Licence](https://img.shields.io/badge/licence-MIT-blue?style=flat-square)](LICENSE)
 
 **Shows each player's ping in milliseconds on the player list, not just the connection bars.**

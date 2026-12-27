@@ -1,6 +1,6 @@
 id = "betterpingdisplay"
 name = "Better Ping Display"
-version = "1.0.2"
+version = "1.0.3"
 description = "Shows the actual ping number instead of just bars in the player list."
 authors = ["Xileon-exe", "vladmarica"]
 credits = "Original Better Ping Display by vladmarica (Quintinity)"
