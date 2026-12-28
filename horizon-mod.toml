@@ -1,6 +1,6 @@
 id = "betterpingdisplay"
 name = "Better Ping Display"
-version = "1.0.4"
+version = "1.0.5"
 description = "Shows the actual ping number instead of just bars in the player list."
 authors = ["Xileon-exe", "vladmarica"]
 credits = "Original Better Ping Display by vladmarica (Quintinity)"
@@ -13,5 +13,5 @@ side = "client"
 capabilities = ["registries"]
 
 [wasm]
-sha512 = "451f723538cff2b500da6b9fa541fde4add6f5ef20a0dba3c66cd8295031a76e4fbb7237d12898cd8c4188620cb6ac968017ba37b3e1b05f3f7e4788f5555077"
+sha512 = "5d52452da269ebc5b31867c3531aef81dfe8662bee64afb72de21106ca77df1ad1a9bc2c0b075a8a34b4e3b2118e90c5565a10993bc2d690d50c0fca23a2eec3"
 toolchain = "1.99.1 58cf8f9c35b355199727627d07ae34a4e2846d67"
